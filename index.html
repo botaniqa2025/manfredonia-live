@@ -72,7 +72,6 @@
   }
   .rec-tag { display: block; font-size: 10px; opacity: 0.9; margin-top: 4px; font-weight: 700; color: #bae6fd; }
 
-  /* PULSANTE CARTELLA STAMPA */
   .press-btn-wrap { margin-top: 12px; display: flex; justify-content: center; }
   .press-btn {
     background: rgba(255,255,255,0.16);
@@ -161,34 +160,76 @@
   .comm-note:last-child { border-bottom: none; }
   .comm-note.saliente { font-weight: 700; color: #0f172a; }
 
-  /* MODALE CARTELLA STAMPA */
+  /* MODALE CARTELLA STAMPA SCHEMATICO */
   .mc-overlay {
-    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
-    z-index: 999; padding: 10px; overflow-y: auto; backdrop-filter: blur(3px);
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
+    z-index: 999; padding: 8px; overflow-y: auto; backdrop-filter: blur(3px);
   }
   .mc-overlay.open { display: flex; justify-content: center; align-items: flex-start; }
   .mc-modal {
     width: 100%; max-width: 600px; background: #fff; border-radius: 16px;
-    overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.35); margin: 10px auto;
+    overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.35); margin: 8px auto;
   }
   .mc-head {
     background: linear-gradient(135deg, #002244 0%, #005596 100%);
-    color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
   }
-  .mc-head h2 { font-size: 15px; font-weight: 900; letter-spacing: 0.3px; }
+  .mc-head h2 { font-size: 14.5px; font-weight: 900; letter-spacing: 0.3px; }
   .mc-close {
-    background: rgba(255,255,255,0.2); border: none; color: #fff; width: 30px; height: 30px;
-    border-radius: 50%; font-size: 16px; font-weight: 800; cursor: pointer;
+    background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px;
+    border-radius: 50%; font-size: 15px; font-weight: 800; cursor: pointer;
   }
   .mc-tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
   .mc-tab-btn {
-    flex: 1; padding: 11px 6px; border: none; background: none; font-size: 11.5px;
+    flex: 1; padding: 11px 4px; border: none; background: none; font-size: 11px;
     font-weight: 800; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent;
   }
   .mc-tab-btn.active { color: #005596; background: #fff; border-bottom-color: #005596; }
-  .mc-body { padding: 14px; max-height: 75vh; overflow-y: auto; }
+  .mc-body { padding: 12px; max-height: 78vh; overflow-y: auto; }
   .mc-sec { display: none; }
   .mc-sec.active { display: block; }
+
+  /* INTESTAZIONE TESTA A TESTA */
+  .h2h-banner {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #0f172a; color: #fff; padding: 10px 12px; border-radius: 10px;
+    margin-bottom: 10px; font-size: 12px; font-weight: 900; letter-spacing: 0.4px;
+  }
+  .h2h-team { display: flex; align-items: center; gap: 7px; }
+  .h2h-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* SCHEDA CONFRONTO SCHEMATICO */
+  .cmp-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    overflow: hidden; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .cmp-header {
+    background: #f1f5f9; padding: 6px 10px; font-size: 10.5px; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 0.5px; color: #334155; text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .cmp-row {
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: center;
+    padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px;
+  }
+  .cmp-row:last-child { border-bottom: none; }
+  .cmp-val-left { font-weight: 900; font-size: 13px; text-align: left; }
+  .cmp-label { text-align: center; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+  .cmp-val-right { font-weight: 900; font-size: 13px; text-align: right; }
+
+  /* ULTIME PARTITE SCHEMATICHE */
+  .last-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+  .last-pill {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 7px 8px; font-size: 11.5px; line-height: 1.35;
+  }
+  .last-pill-lbl { font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #64748b; margin-bottom: 2px; }
+  .last-pill-val { font-weight: 800; color: #0f172a; }
+
+  .mc-prev-box {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+    padding: 10px 12px; text-align: center; font-size: 12.5px; font-weight: 900; color: #1e3a8a;
+  }
 
   .mc-box {
     background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
@@ -197,16 +238,6 @@
   .mc-box-title {
     font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px;
     color: #005596; margin-bottom: 7px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;
-  }
-  .mc-vs-row { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-  .mc-team-line { display: flex; align-items: flex-start; gap: 7px; line-height: 1.35; }
-  .mc-tag {
-    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px;
-    color: #fff; flex-shrink: 0; margin-top: 1px;
-  }
-  .mc-prev-box {
-    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
-    padding: 10px 12px; text-align: center; font-size: 12.5px; font-weight: 800; color: #1e3a8a;
   }
   .scorer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .scorer-row {
@@ -357,7 +388,7 @@
     </div>
     <div class="mc-tabs">
       <button class="mc-tab-btn active" onclick="openMcTab('mcNum', this)">NUMERI & FORMA</button>
-      <button class="mc-tab-btn" onclick="openMcTab('mcRose', this)">BOMBER & ROSE</button>
+      <button class="mc-tab-btn" onclick="openMcTab('mcRose', this)">ROSE SQUADRE E MARCATORI</button>
       <button class="mc-tab-btn" onclick="openMcTab('mcStampa', this)">AREA STAMPA</button>
     </div>
     <div class="mc-body">
@@ -577,6 +608,17 @@
     }
   }
 
+  function makeCmpRow(leftVal, label, rightVal, colC, colO) {
+    if (!leftVal && !rightVal) return '';
+    return `
+      <div class="cmp-row">
+        <span class="cmp-val-left" style="color:${colC}">${leftVal || '-'}</span>
+        <span class="cmp-label">${label}</span>
+        <span class="cmp-val-right" style="color:${colO}">${rightVal || '-'}</span>
+      </div>
+    `;
+  }
+
   function renderMatchCenter() {
     if (!mcData) return;
     const s = mcData.stats || {};
@@ -585,48 +627,75 @@
     const colC = currentData?.casa?.colore || '#005596';
     const colO = currentData?.ospite?.colore || '#dc2626';
 
-    const makeCompareCard = (title, valC, valO) => {
-      if (!valC && !valO) return '';
-      return `
-        <div class="mc-box">
-          <div class="mc-box-title">${title}</div>
-          <div class="mc-vs-row">
-            ${valC ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colC}">${cName.slice(0,3)}</span><span>${valC}</span></div>` : ''}
-            ${valO ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colO}">${oName.slice(0,3)}</span><span>${valO}</span></div>` : ''}
-          </div>
-        </div>
-      `;
-    };
+    const rGen = [
+      makeCmpRow(s.gen_c_pos, 'Posizione', s.gen_o_pos, colC, colO),
+      makeCmpRow(s.gen_c_pt, 'Punti', s.gen_o_pt, colC, colO),
+      makeCmpRow(s.gen_c_vnp, 'Bilancio (V-N-P)', s.gen_o_vnp, colC, colO),
+      makeCmpRow(s.gen_c_gfgs, 'Gol Fatti - Subiti', s.gen_o_gfgs, colC, colO)
+    ].join('');
 
-    const makeDoubleCard = (title, c1, c2, o1, o2) => {
-      if (!c1 && !c2 && !o1 && !o2) return '';
-      return `
-        <div class="mc-box">
-          <div class="mc-box-title">${title}</div>
-          <div class="mc-vs-row">
-            ${(c1 || c2) ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colC}">${cName.slice(0,3)}</span><div>${c1 ? `<div>${c1}</div>` : ''}${c2 ? `<div style="color:#475569;margin-top:2px;">${c2}</div>` : ''}</div></div>` : ''}
-            ${(o1 || o2) ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colO}">${oName.slice(0,3)}</span><div>${o1 ? `<div>${o1}</div>` : ''}${o2 ? `<div style="color:#475569;margin-top:2px;">${o2}</div>` : ''}</div></div>` : ''}
-          </div>
-        </div>
-      `;
-    };
+    const rCt = [
+      makeCmpRow(s.ct_c_pt, 'Punti', s.ct_o_pt, colC, colO),
+      makeCmpRow(s.ct_c_vnp, 'Bilancio (V-N-P)', s.ct_o_vnp, colC, colO),
+      makeCmpRow(s.ct_c_gfgs, 'Gol Fatti - Subiti', s.ct_o_gfgs, colC, colO),
+      makeCmpRow(s.ct_c_gare ? `${s.ct_c_gare} gare` : '', 'Partite Giocate', s.ct_o_gare ? `${s.ct_o_gare} gare` : '', colC, colO)
+    ].join('');
+
+    const rU5 = [
+      makeCmpRow(s.u5_c_pt, 'Punti', s.u5_o_pt, colC, colO),
+      makeCmpRow(s.u5_c_vnp, 'Bilancio (V-N-P)', s.u5_o_vnp, colC, colO),
+      makeCmpRow(s.u5_c_gfgs, 'Gol Fatti - Subiti', s.u5_o_gfgs, colC, colO)
+    ].join('');
+
+    const rU5Ct = [
+      makeCmpRow(s.u5ct_c_pt, 'Punti', s.u5ct_o_pt, colC, colO),
+      makeCmpRow(s.u5ct_c_vnp, 'Bilancio (V-N-P)', s.u5ct_o_vnp, colC, colO),
+      makeCmpRow(s.u5ct_c_gfgs, 'Gol Fatti - Subiti', s.u5ct_o_gfgs, colC, colO)
+    ].join('');
+
+    const rRk = [
+      makeCmpRow(s.rk_c_att_gen, 'Attacco Generale', s.rk_o_att_gen, colC, colO),
+      makeCmpRow(s.rk_c_dif_gen, 'Difesa Generale', s.rk_o_dif_gen, colC, colO),
+      makeCmpRow(s.rk_c_att_spec, 'Attacco Casa / Trasf.', s.rk_o_att_spec, colC, colO),
+      makeCmpRow(s.rk_c_dif_spec, 'Difesa Casa / Trasf.', s.rk_o_dif_spec, colC, colO)
+    ].join('');
+
+    const hasLast = s.last_c_gen || s.last_o_gen || s.last_c_spec || s.last_o_spec;
 
     document.getElementById('mcNum').innerHTML = `
-      ${makeCompareCard('📊 Classifica Generale', s.genCasa, s.genOspite)}
-      ${makeCompareCard('🏟️ Rendimento Casa vs Trasferta', s.ctCasa, s.ctOspite)}
-      ${makeCompareCard('🔥 Ultime 5 Partite (Generale)', s.u5Casa, s.u5Ospite)}
-      ${makeCompareCard('⚡ Ultime 5 in Casa vs Ultime 5 in Trasferta', s.u5ctCasa, s.u5ctOspite)}
-      ${makeDoubleCard('🥅 Goal Fatti e Subiti (Attacco & Difesa)', s.gfCasaGen, s.gfCasaSpec, s.gfOspiteGen, s.gfOspiteSpec)}
-      ${makeDoubleCard('📅 Ultime Partite (Generale e Casa/Trasferta)', s.lastCasaGen, s.lastCasaSpec, s.lastOspiteGen, s.lastOspiteSpec)}
+      <div class="h2h-banner">
+        <div class="h2h-team"><span class="h2h-dot" style="background:${colC}"></span><span>${cName}</span></div>
+        <span style="font-size:10px;opacity:0.75;">VS</span>
+        <div class="h2h-team"><span>${oName}</span><span class="h2h-dot" style="background:${colO}"></span></div>
+      </div>
+
+      ${rGen ? `<div class="cmp-card"><div class="cmp-header">📊 Classifica Generale</div>${rGen}</div>` : ''}
+      ${rCt ? `<div class="cmp-card"><div class="cmp-header">🏟️ Rendimento in Casa vs in Trasferta</div>${rCt}</div>` : ''}
+      ${rU5 ? `<div class="cmp-card"><div class="cmp-header">🔥 Ultime 5 Partite (Generale)</div>${rU5}</div>` : ''}
+      ${rU5Ct ? `<div class="cmp-card"><div class="cmp-header">⚡ Ultime 5 in Casa vs Ultime 5 in Trasferta</div>${rU5Ct}</div>` : ''}
+      ${rRk ? `<div class="cmp-card"><div class="cmp-header">🥅 Ranking Attacco e Difesa nel Girone</div>${rRk}</div>` : ''}
+
+      ${hasLast ? `
+        <div class="cmp-card">
+          <div class="cmp-header">📅 Ultime Partite Disputate</div>
+          <div class="last-grid">
+            ${s.last_c_gen ? `<div class="last-pill"><div class="last-pill-lbl">Ultima ${cName}</div><div class="last-pill-val">${s.last_c_gen}</div></div>` : ''}
+            ${s.last_o_gen ? `<div class="last-pill"><div class="last-pill-lbl">Ultima ${oName}</div><div class="last-pill-val">${s.last_o_gen}</div></div>` : ''}
+            ${s.last_c_spec ? `<div class="last-pill"><div class="last-pill-lbl">Ultima in Casa</div><div class="last-pill-val">${s.last_c_spec}</div></div>` : ''}
+            ${s.last_o_spec ? `<div class="last-pill"><div class="last-pill-lbl">Ultima in Trasferta</div><div class="last-pill-val">${s.last_o_spec}</div></div>` : ''}
+          </div>
+        </div>
+      ` : ''}
+
       ${s.precedente ? `<div class="mc-prev-box">🕰️ PRECEDENTE: ${s.precedente}</div>` : ''}
     `;
 
-    // TAB 2: BOMBER & ROSE
+    // TAB 2: ROSE SQUADRE E MARCATORI
     const scC = mcData.scorersCasa || [];
     const scO = mcData.scorersOspite || [];
     const scorersHtml = (scC.length || scO.length) ? `
       <div class="mc-box">
-        <div class="mc-box-title">⚽ Classifica Marcatori Interna</div>
+        <div class="mc-box-title">⚽ Classifica Marcatori Squadre</div>
         <div class="scorer-grid">
           <div>
             <div style="font-size:11px;font-weight:800;color:${colC};margin-bottom:4px;">${cName}</div>

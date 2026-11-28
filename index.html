@@ -79,7 +79,7 @@
     border: 1px solid rgba(255,255,255,0.35);
     padding: 6px 14px;
     border-radius: 20px;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
@@ -135,7 +135,13 @@
     font-size: 9.5px; font-weight: 900; padding: 1px 4px;
     border-radius: 4px; margin: 0 3px; vertical-align: middle;
   }
-  .p-badge { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; }
+  .inline-ev-icon {
+    display: inline-block;
+    font-size: 11.5px;
+    margin: 0 3px;
+    vertical-align: middle;
+  }
+  .p-badge { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; flex-shrink: 0; }
   .coaches-box { display: flex; justify-content: space-between; padding: 8px 6px; background: #f8fafc; border-radius: 8px; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-top: 6px; }
   .ref-box { background: #f8fafc; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 12px; color: #334155; display: flex; flex-direction: column; gap: 5px; }
   .ref-row { display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
@@ -174,10 +180,10 @@
     background: linear-gradient(135deg, #002244 0%, #005596 100%);
     color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
   }
-  .mc-head h2 { font-size: 14.5px; font-weight: 900; letter-spacing: 0.3px; }
+  .mc-head h2 { font-size: 13px; font-weight: 900; letter-spacing: 0.2px; }
   .mc-close {
     background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px;
-    border-radius: 50%; font-size: 15px; font-weight: 800; cursor: pointer;
+    border-radius: 50%; font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0;
   }
   .mc-tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
   .mc-tab-btn {
@@ -340,7 +346,7 @@
       </div>
     </div>
     <div class="press-btn-wrap">
-      <button class="press-btn" onclick="openMatchCenter()">📋 Cartella Stampa & Rose</button>
+      <button class="press-btn" onclick="openMatchCenter()">📊 Match Center, Cartella Stampa e Statistiche ▸</button>
     </div>
   </div>
 
@@ -385,7 +391,7 @@
 <div class="mc-overlay" id="mcOverlay" onclick="if(event.target===this) closeMatchCenter()">
   <div class="mc-modal">
     <div class="mc-head">
-      <h2>📋 CARTELLA STAMPA • MATCH CENTER</h2>
+      <h2>📊 MATCH CENTER, CARTELLA STAMPA E STATISTICHE</h2>
       <button class="mc-close" onclick="closeMatchCenter()">✕</button>
     </div>
     <div class="mc-tabs">
@@ -484,11 +490,24 @@
       const bg = isGk ? kitNum : kitBg;
       const fg = isGk ? kitBg : kitNum;
 
+      // Estrae eventuali icone gol/cartellini da p.badge per attaccarle al nome, lasciando staccate solo le sostituzioni (🔄)
+      const rawBadge = String(p.badge || '').trim();
+      const inlineMatches = rawBadge.match(/(⚽|🟨|🟥)+/g) || [];
+      const inlineIcons = inlineMatches.join('');
+      const subBadge = rawBadge.replace(/(⚽|🟨|🟥)/g, '').trim();
+
+      const inlineHtml = inlineIcons ? `<span class="inline-ev-icon">${inlineIcons}</span>` : '';
+      const capHtml = isCap ? `<span class="cap-badge">C</span>` : '';
+
+      const nameBlock = isOspite
+        ? `${inlineHtml}${capHtml}${cleanName}`
+        : `${cleanName}${capHtml}${inlineHtml}`;
+
       return `
         <div class="player-row ${isOspite ? 'ospite' : ''}">
           <span class="p-num" style="background:${bg};color:${fg};">${p.num}</span>
-          <span class="p-fullname">${isCap && isOspite ? `<span class="cap-badge">C</span>` : ''}${cleanName}${isCap && !isOspite ? `<span class="cap-badge">C</span>` : ''}</span>
-          ${p.badge ? `<span class="p-badge">${p.badge}</span>` : ''}
+          <span class="p-fullname">${nameBlock}</span>
+          ${subBadge ? `<span class="p-badge">${subBadge}</span>` : ''}
         </div>
       `;
     }).join('');
@@ -799,7 +818,6 @@
     const isStarted = d.stato && d.stato !== 'PRE-PARTITA';
     const events = d.riassunto || [];
 
-    // Estrai sostituzioni e lista dei subentrati (per toglierli da "A disposizione")
     const getSubsInfo = (side) => {
       const map = {};
       const subbedInList = [];
@@ -840,7 +858,6 @@
         return subNote ? `${name} ${subNote}` : name;
       }).join(', ');
 
-      // Esclude da "A disposizione" chi è già entrato in campo
       const remainingBench = (panchina || []).filter(p => {
         const bName = cleanPlayerName(p.nome).toLowerCase();
         return !subsInfo.subbedInList.some(inN => inN === bName || bName.includes(inN) || inN.includes(bName));
@@ -860,7 +877,6 @@
     lines.push('');
     lines.push(formatLineup(d.formazioni?.ospiteTitolari, d.formazioni?.ospitePanchina, d.ospite?.allenatore, subsOspite, oName));
 
-    // Reti (con sigla squadra tra parentesi)
     const goals = events.filter(e => e.tipo === 'gol' || e.tipo === 'autogol').sort((a, b) => {
       if (a.tempo !== b.tempo) return a.tempo - b.tempo;
       return parseMinuteSortValue(a.min) - parseMinuteSortValue(b.min);
@@ -880,7 +896,6 @@
       lines.push(retiStr);
     }
 
-    // Ammoniti (con sigla squadra tra parentesi)
     const yellows = events.filter(e => e.tipo === 'giallo').map(e => {
       const tag = e.squadra === 'casa' ? tags.casa : tags.ospite;
       return `${cleanPlayerName(e.testo)} (${tag})`;
@@ -890,7 +905,6 @@
       lines.push(`Ammoniti: ${yellows.join(', ')}`);
     }
 
-    // Espulsi (con sigla squadra tra parentesi)
     const reds = events.filter(e => e.tipo === 'rosso').map(e => {
       const tag = e.squadra === 'casa' ? tags.casa : tags.ospite;
       return `${cleanPlayerName(e.testo)} (${tag})`;
@@ -900,14 +914,12 @@
       lines.push(`Espulsi: ${reds.join(', ')}`);
     }
 
-    // Angoli dalle statistiche live
     const cornerStat = (d.statistiche || []).find(s => s.label.toLowerCase().includes('angol'));
     if (cornerStat && (parseInt(cornerStat.casa) > 0 || parseInt(cornerStat.ospite) > 0)) {
       lines.push('');
       lines.push(`Angoli: ${cornerStat.casa}-${cornerStat.ospite}`);
     }
 
-    // Recupero 1° e 2° tempo
     const recParts = [];
     if (savedRec1) recParts.push(`${savedRec1}'pt`);
     if (savedRec2) recParts.push(`${savedRec2}'st`);
@@ -919,7 +931,6 @@
       lines.push(`Recupero: ${recParts.join(', ')}`);
     }
 
-    // Arbitro e Assistenti
     const info = d.infoGara || {};
     if (info.arbitro) {
       lines.push('');
@@ -948,7 +959,6 @@
       const data = await res.json();
       currentData = data;
 
-      // Memorizza i recuperi di 1° e 2° tempo man mano che vengono impostati nel live
       if (data.recupero) {
         if (data.stato === '1° TEMPO' || (data.timerBase && data.timerBase <= 45)) {
           savedRec1 = String(data.recupero);

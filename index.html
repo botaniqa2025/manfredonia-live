@@ -263,10 +263,9 @@
   }
   .r-num.empty { background: #e2e8f0; color: #64748b; }
   .r-name { flex: 1; font-weight: 700; color: #0f172a; }
-  .r-yr { font-size: 11.5px; color: #475569; font-weight: 800; background: #f1f5f9; padding: 2px 6px; border-radius: 5px; }
   .under-badge {
     background: #dcfce7; color: #15803d; border: 1px solid #86efac;
-    font-size: 9.5px; font-weight: 900; padding: 2px 5px; border-radius: 4px;
+    font-size: 9.5px; font-weight: 900; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
   }
 
   .copy-distinta-btn {
@@ -278,7 +277,7 @@
   .tabellino-preview {
     background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px;
     font-size: 11.5px; color: #334155; white-space: pre-line; line-height: 1.45;
-    max-height: 240px; overflow-y: auto;
+    max-height: 260px; overflow-y: auto;
   }
 
   .club-footer {
@@ -411,6 +410,8 @@
   let mcData = null;
   let commFilter = 'all';
   let activeRosterSide = 'casa';
+  let savedRec1 = '';
+  let savedRec2 = '';
 
   const DEFAULT_STATS = [
     { label: "Tiri in porta", casa: "0", ospite: "0" },
@@ -693,7 +694,6 @@
       ${s.precedente ? `<div class="mc-prev-box">🕰️ PRECEDENTE: ${s.precedente}</div>` : ''}
     `;
 
-    // TAB 2: ROSE SQUADRE E MARCATORI
     const scC = mcData.scorersCasa || [];
     const scO = mcData.scorersOspite || [];
     const scorersHtml = (scC.length || scO.length) ? `
@@ -722,13 +722,12 @@
     `;
     renderMcRosterList();
 
-    // TAB 3: AREA STAMPA (TABELLINO GIORNALISTICO COMPLETO)
     const tabPreview = buildTabellinoText();
     document.getElementById('mcStampa').innerHTML = `
       <div class="mc-box">
         <div class="mc-box-title">🗞️ Tabellino Stampa Automatico</div>
         <p style="font-size:12px;color:#475569;margin-bottom:10px;line-height:1.4;">
-          Nel pre-partita copia le formazioni pulite; durante o a fine gara include automaticamente sostituzioni, marcatori, ammoniti, angoli, recuperi e terna arbitrale.
+          Nel pre-partita copia le formazioni pulite; durante o a fine gara aggiorna automaticamente sostituzioni (rimuovendo chi entra dalla panchina), reti, ammoniti, espulsi, angoli, recuperi e terna arbitrale.
         </p>
         <button class="copy-distinta-btn" id="btnCopyDist" onclick="copyDistinta()">📋 COPIA DISTINTA / TABELLINO</button>
         <div class="tabellino-preview" id="tabellinoPreview">${tabPreview}</div>
@@ -766,20 +765,13 @@
       if (!group.length) return '';
       return `
         <div class="half-bar">${role}</div>
-        ${group.map(p => {
-          const cleanAnno = String(p.anno || '').replace(/^'/, '').trim();
-          const isValidYear = /^\d{2}$/.test(cleanAnno);
-          const yrNum = isValidYear ? parseInt(cleanAnno, 10) : NaN;
-          const isUnder = !isNaN(yrNum) && yrNum >= 6 && yrNum <= 25;
-          return `
-            <div class="roster-item">
-              <span class="r-num ${p.num ? '' : 'empty'}" style="${p.num ? `background:${bgCol}` : ''}">${p.num || '—'}</span>
-              <span class="r-name">${p.nome}</span>
-              ${isUnder ? `<span class="under-badge">UNDER</span>` : ''}
-              ${isValidYear ? `<span class="r-yr">'${cleanAnno}</span>` : ''}
-            </div>
-          `;
-        }).join('')}
+        ${group.map(p => `
+          <div class="roster-item">
+            <span class="r-num ${p.num ? '' : 'empty'}" style="${p.num ? `background:${bgCol}` : ''}">${p.num || '—'}</span>
+            <span class="r-name">${p.nome}</span>
+            ${p.under ? `<span class="under-badge">UNDER</span>` : ''}
+          </div>
+        `).join('')}
       `;
     }).join('');
   }
@@ -788,20 +780,32 @@
     return String(raw || '').replace(/\((C|P)\)/gi, '').replace(/\s+/g, ' ').trim();
   }
 
+  function getTeamTags(cName, oName) {
+    const cClean = cName.trim();
+    const oClean = oName.trim();
+    if (cClean.charAt(0).toUpperCase() === oClean.charAt(0).toUpperCase()) {
+      const fmt3 = s => s.charAt(0).toUpperCase() + s.slice(1, 3).toLowerCase();
+      return { casa: fmt3(cClean), ospite: fmt3(oClean) };
+    }
+    return { casa: cClean.charAt(0).toUpperCase(), ospite: oClean.charAt(0).toUpperCase() };
+  }
+
   function buildTabellinoText() {
     if (!currentData) return 'Dati partita in caricamento...';
     const d = currentData;
     const cName = (d.casa?.nome || 'MANFREDONIA').toUpperCase();
     const oName = (d.ospite?.nome || 'OSPITE').toUpperCase();
+    const tags = getTeamTags(cName, oName);
     const isStarted = d.stato && d.stato !== 'PRE-PARTITA';
     const events = d.riassunto || [];
 
-    // Estrai sostituzioni per squadra
-    const getSubsMap = (side) => {
+    // Estrai sostituzioni e lista dei subentrati (per toglierli da "A disposizione")
+    const getSubsInfo = (side) => {
       const map = {};
+      const subbedInList = [];
+
       events.filter(e => e.tipo === 'cambio' && e.squadra === side).forEach(e => {
         const minLabel = `${String(e.min || '').replace(/'/g, '')}'${e.tempo === 2 ? 'st' : 'pt'}`;
-        // Formato tipico: "Esce X / Entra Y" oppure "Y per X"
         const txt = String(e.testo || '');
         const extra = String(e.extra || '');
         let outName = '', inName = '';
@@ -817,24 +821,32 @@
           inName = cleanPlayerName(txt);
         }
 
+        if (inName) subbedInList.push(inName.toLowerCase());
         if (outName) {
           map[outName.toLowerCase()] = `(${minLabel} ${inName})`;
         }
       });
-      return map;
+
+      return { map, subbedInList };
     };
 
-    const subsCasa = getSubsMap('casa');
-    const subsOspite = getSubsMap('ospite');
+    const subsCasa = getSubsInfo('casa');
+    const subsOspite = getSubsInfo('ospite');
 
-    const formatLineup = (titolari, panchina, coach, subsMap, teamLabel) => {
+    const formatLineup = (titolari, panchina, coach, subsInfo, teamLabel) => {
       const titStr = (titolari || []).map(p => {
         const name = cleanPlayerName(p.nome);
-        const subNote = subsMap[name.toLowerCase()] || Object.entries(subsMap).find(([k]) => name.toLowerCase().includes(k) || k.includes(name.toLowerCase()))?.[1] || '';
+        const subNote = subsInfo.map[name.toLowerCase()] || Object.entries(subsInfo.map).find(([k]) => name.toLowerCase().includes(k) || k.includes(name.toLowerCase()))?.[1] || '';
         return subNote ? `${name} ${subNote}` : name;
       }).join(', ');
 
-      const panStr = (panchina || []).map(p => cleanPlayerName(p.nome)).join(', ');
+      // Esclude da "A disposizione" chi è già entrato in campo
+      const remainingBench = (panchina || []).filter(p => {
+        const bName = cleanPlayerName(p.nome).toLowerCase();
+        return !subsInfo.subbedInList.some(inN => inN === bName || bName.includes(inN) || inN.includes(bName));
+      });
+
+      const panStr = remainingBench.map(p => cleanPlayerName(p.nome)).join(', ');
       let line = `${teamLabel}: ${titStr || '-'}.`;
       if (panStr) line += ` A disposizione: ${panStr}.`;
       if (coach) line += ` Allenatore: ${coach}`;
@@ -848,14 +860,18 @@
     lines.push('');
     lines.push(formatLineup(d.formazioni?.ospiteTitolari, d.formazioni?.ospitePanchina, d.ospite?.allenatore, subsOspite, oName));
 
-    // Reti (1° e 2° tempo)
+    // Reti (con sigla squadra tra parentesi)
     const goals = events.filter(e => e.tipo === 'gol' || e.tipo === 'autogol').sort((a, b) => {
       if (a.tempo !== b.tempo) return a.tempo - b.tempo;
       return parseMinuteSortValue(a.min) - parseMinuteSortValue(b.min);
     });
     if (goals.length) {
-      const g1 = goals.filter(g => g.tempo === 1).map(g => `${String(g.min).replace(/'/g, '')}' ${cleanPlayerName(g.testo)}${g.tipo === 'autogol' ? ' (aut.)' : ''}`);
-      const g2 = goals.filter(g => g.tempo === 2).map(g => `${String(g.min).replace(/'/g, '')}' ${cleanPlayerName(g.testo)}${g.tipo === 'autogol' ? ' (aut.)' : ''}`);
+      const fmtGoal = g => {
+        const tag = g.squadra === 'casa' ? tags.casa : tags.ospite;
+        return `${String(g.min).replace(/'/g, '')}' ${cleanPlayerName(g.testo)}${g.tipo === 'autogol' ? ' (aut.)' : ''} (${tag})`;
+      };
+      const g1 = goals.filter(g => g.tempo === 1).map(fmtGoal);
+      const g2 = goals.filter(g => g.tempo === 2).map(fmtGoal);
       let retiStr = 'Reti: ';
       if (g1.length && g2.length) retiStr += `${g1.join(', ')}, st: ${g2.join(', ')}`;
       else if (g1.length) retiStr += g1.join(', ');
@@ -864,14 +880,21 @@
       lines.push(retiStr);
     }
 
-    // Ammoniti ed Espulsi
-    const yellows = events.filter(e => e.tipo === 'giallo').map(e => cleanPlayerName(e.testo));
+    // Ammoniti (con sigla squadra tra parentesi)
+    const yellows = events.filter(e => e.tipo === 'giallo').map(e => {
+      const tag = e.squadra === 'casa' ? tags.casa : tags.ospite;
+      return `${cleanPlayerName(e.testo)} (${tag})`;
+    });
     if (yellows.length) {
       lines.push('');
       lines.push(`Ammoniti: ${yellows.join(', ')}`);
     }
 
-    const reds = events.filter(e => e.tipo === 'rosso').map(e => cleanPlayerName(e.testo));
+    // Espulsi (con sigla squadra tra parentesi)
+    const reds = events.filter(e => e.tipo === 'rosso').map(e => {
+      const tag = e.squadra === 'casa' ? tags.casa : tags.ospite;
+      return `${cleanPlayerName(e.testo)} (${tag})`;
+    });
     if (reds.length) {
       lines.push('');
       lines.push(`Espulsi: ${reds.join(', ')}`);
@@ -884,10 +907,16 @@
       lines.push(`Angoli: ${cornerStat.casa}-${cornerStat.ospite}`);
     }
 
-    // Recupero
-    if (d.recupero) {
+    // Recupero 1° e 2° tempo
+    const recParts = [];
+    if (savedRec1) recParts.push(`${savedRec1}'pt`);
+    if (savedRec2) recParts.push(`${savedRec2}'st`);
+    if (!recParts.length && d.recupero) {
+      recParts.push(d.stato === '1° TEMPO' ? `${d.recupero}'pt` : `${d.recupero}'st`);
+    }
+    if (recParts.length) {
       lines.push('');
-      lines.push(`Recupero: ${d.recupero}'`);
+      lines.push(`Recupero: ${recParts.join(', ')}`);
     }
 
     // Arbitro e Assistenti
@@ -918,6 +947,15 @@
       const res = await fetch(GIST_URL + "?t=" + Date.now());
       const data = await res.json();
       currentData = data;
+
+      // Memorizza i recuperi di 1° e 2° tempo man mano che vengono impostati nel live
+      if (data.recupero) {
+        if (data.stato === '1° TEMPO' || (data.timerBase && data.timerBase <= 45)) {
+          savedRec1 = String(data.recupero);
+        } else {
+          savedRec2 = String(data.recupero);
+        }
+      }
 
       document.getElementById('comp').innerText = data.competizione || '';
       document.getElementById('dateOra').innerText = data.dataOra || '';

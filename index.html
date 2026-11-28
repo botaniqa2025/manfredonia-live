@@ -14,7 +14,7 @@
       repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 6px, transparent 6px, transparent 14px),
       linear-gradient(135deg, #002244 0%, #004c99 55%, #0077cc 100%);
     color: #fff;
-    padding: 18px 14px 16px;
+    padding: 18px 14px 14px;
     text-align: center;
     position: relative;
   }
@@ -71,6 +71,25 @@
     transition: width 0.6s ease;
   }
   .rec-tag { display: block; font-size: 10px; opacity: 0.9; margin-top: 4px; font-weight: 700; color: #bae6fd; }
+
+  /* PULSANTE CARTELLA STAMPA */
+  .press-btn-wrap { margin-top: 12px; display: flex; justify-content: center; }
+  .press-btn {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(4px);
+    transition: 0.2s;
+  }
+  .press-btn:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
 
   .tabs { display: flex; border-bottom: 1px solid #e2e8f0; background: #fff; overflow-x: auto; }
   .tab-btn { flex: 1; padding: 12px 6px; border: none; background: none; font-size: 12px; font-weight: 800; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s; white-space: nowrap; }
@@ -142,6 +161,92 @@
   .comm-note:last-child { border-bottom: none; }
   .comm-note.saliente { font-weight: 700; color: #0f172a; }
 
+  /* MODALE CARTELLA STAMPA */
+  .mc-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+    z-index: 999; padding: 10px; overflow-y: auto; backdrop-filter: blur(3px);
+  }
+  .mc-overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+  .mc-modal {
+    width: 100%; max-width: 600px; background: #fff; border-radius: 16px;
+    overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.35); margin: 10px auto;
+  }
+  .mc-head {
+    background: linear-gradient(135deg, #002244 0%, #005596 100%);
+    color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .mc-head h2 { font-size: 15px; font-weight: 900; letter-spacing: 0.3px; }
+  .mc-close {
+    background: rgba(255,255,255,0.2); border: none; color: #fff; width: 30px; height: 30px;
+    border-radius: 50%; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .mc-tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+  .mc-tab-btn {
+    flex: 1; padding: 11px 6px; border: none; background: none; font-size: 11.5px;
+    font-weight: 800; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent;
+  }
+  .mc-tab-btn.active { color: #005596; background: #fff; border-bottom-color: #005596; }
+  .mc-body { padding: 14px; max-height: 75vh; overflow-y: auto; }
+  .mc-sec { display: none; }
+  .mc-sec.active { display: block; }
+
+  .mc-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .mc-box-title {
+    font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px;
+    color: #005596; margin-bottom: 7px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;
+  }
+  .mc-vs-row { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .mc-team-line { display: flex; align-items: flex-start; gap: 7px; line-height: 1.35; }
+  .mc-tag {
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px;
+    color: #fff; flex-shrink: 0; margin-top: 1px;
+  }
+  .mc-prev-box {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+    padding: 10px 12px; text-align: center; font-size: 12.5px; font-weight: 800; color: #1e3a8a;
+  }
+  .scorer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scorer-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 5px 0; border-bottom: 1px solid #e2e8f0;
+  }
+  .scorer-row:last-child { border-bottom: none; }
+  .scorer-gol {
+    background: #005596; color: #fff; font-weight: 900; font-size: 11px;
+    padding: 2px 7px; border-radius: 10px;
+  }
+
+  .roster-switch { display: flex; gap: 6px; margin: 10px 0; }
+  .r-sw-btn {
+    flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #f8fafc; font-size: 12px; font-weight: 800; color: #475569; cursor: pointer;
+  }
+  .r-sw-btn.active { background: #005596; color: #fff; border-color: #005596; }
+  .roster-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 4px;
+    border-bottom: 1px solid #f1f5f9; font-size: 12.5px;
+  }
+  .r-num {
+    min-width: 26px; height: 22px; border-radius: 5px; background: #005596; color: #fff;
+    font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .r-num.empty { background: #e2e8f0; color: #64748b; }
+  .r-name { flex: 1; font-weight: 700; color: #0f172a; }
+  .r-yr { font-size: 11px; color: #64748b; font-weight: 700; }
+  .under-badge {
+    background: #dcfce7; color: #15803d; border: 1px solid #86efac;
+    font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+  }
+
+  .copy-distinta-btn {
+    width: 100%; padding: 12px; background: #005596; color: #fff; border: none;
+    border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 10px;
+  }
+  .copy-distinta-btn:hover { background: #003d6b; }
+
   .club-footer {
     background:
       repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 6px, transparent 6px, transparent 14px),
@@ -201,6 +306,9 @@
         <div class="team-name" id="nomeOspite">Avversario</div>
       </div>
     </div>
+    <div class="press-btn-wrap">
+      <button class="press-btn" onclick="openMatchCenter()">📋 Cartella Stampa & Rose</button>
+    </div>
   </div>
 
   <div class="tabs">
@@ -240,10 +348,35 @@
   </div>
 </div>
 
+<!-- MODALE CARTELLA STAMPA / MATCH CENTER -->
+<div class="mc-overlay" id="mcOverlay" onclick="if(event.target===this) closeMatchCenter()">
+  <div class="mc-modal">
+    <div class="mc-head">
+      <h2>📋 CARTELLA STAMPA • MATCH CENTER</h2>
+      <button class="mc-close" onclick="closeMatchCenter()">✕</button>
+    </div>
+    <div class="mc-tabs">
+      <button class="mc-tab-btn active" onclick="openMcTab('mcNum', this)">NUMERI & FORMA</button>
+      <button class="mc-tab-btn" onclick="openMcTab('mcRose', this)">BOMBER & ROSE</button>
+      <button class="mc-tab-btn" onclick="openMcTab('mcStampa', this)">AREA STAMPA</button>
+    </div>
+    <div class="mc-body">
+      <div id="mcNum" class="mc-sec active"></div>
+      <div id="mcRose" class="mc-sec"></div>
+      <div id="mcStampa" class="mc-sec"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-  const GIST_URL = "https://gist.githubusercontent.com/botaniqa2025/56a02aeaf74c413358c91b385c2d83d6/raw/match.json";
+  const GIST_ID = "56a02aeaf74c413358c91b385c2d83d6";
+  const GIST_URL = `https://gist.githubusercontent.com/botaniqa2025/${GIST_ID}/raw/match.json`;
+  const MC_URL = `https://gist.githubusercontent.com/botaniqa2025/${GIST_ID}/raw/matchcenter.json`;
+
   let currentData = null;
+  let mcData = null;
   let commFilter = 'all';
+  let activeRosterSide = 'casa';
 
   const DEFAULT_STATS = [
     { label: "Tiri in porta", casa: "0", ospite: "0" },
@@ -257,6 +390,22 @@
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function openMatchCenter() {
+    document.getElementById('mcOverlay').classList.add('open');
+    loadMatchCenterData();
+  }
+
+  function closeMatchCenter() {
+    document.getElementById('mcOverlay').classList.remove('open');
+  }
+
+  function openMcTab(id, btn) {
+    document.querySelectorAll('.mc-sec').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.mc-tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
     btn.classList.add('active');
   }
 
@@ -416,6 +565,171 @@
       const txt = currentData.minuto ? `LIVE ${currentData.minuto}` : st;
       badge.innerHTML = `<span class="live-dot"></span><span>${txt}</span>`;
     }
+  }
+
+  async function loadMatchCenterData() {
+    try {
+      const res = await fetch(MC_URL + "?t=" + Date.now());
+      mcData = await res.json();
+      renderMatchCenter();
+    } catch (e) {
+      document.getElementById('mcNum').innerHTML = `<div style="padding:20px;text-align:center;color:#64748b;font-size:13px;">Cartella stampa in aggiornamento...</div>`;
+    }
+  }
+
+  function renderMatchCenter() {
+    if (!mcData) return;
+    const s = mcData.stats || {};
+    const cName = mcData.teamCasa || (currentData?.casa?.nome || 'CASA');
+    const oName = mcData.teamOspite || (currentData?.ospite?.nome || 'OSPITE');
+    const colC = currentData?.casa?.colore || '#005596';
+    const colO = currentData?.ospite?.colore || '#dc2626';
+
+    const makeCompareCard = (title, valC, valO) => {
+      if (!valC && !valO) return '';
+      return `
+        <div class="mc-box">
+          <div class="mc-box-title">${title}</div>
+          <div class="mc-vs-row">
+            ${valC ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colC}">${cName.slice(0,3)}</span><span>${valC}</span></div>` : ''}
+            ${valO ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colO}">${oName.slice(0,3)}</span><span>${valO}</span></div>` : ''}
+          </div>
+        </div>
+      `;
+    };
+
+    const makeDoubleCard = (title, c1, c2, o1, o2) => {
+      if (!c1 && !c2 && !o1 && !o2) return '';
+      return `
+        <div class="mc-box">
+          <div class="mc-box-title">${title}</div>
+          <div class="mc-vs-row">
+            ${(c1 || c2) ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colC}">${cName.slice(0,3)}</span><div>${c1 ? `<div>${c1}</div>` : ''}${c2 ? `<div style="color:#475569;margin-top:2px;">${c2}</div>` : ''}</div></div>` : ''}
+            ${(o1 || o2) ? `<div class="mc-team-line"><span class="mc-tag" style="background:${colO}">${oName.slice(0,3)}</span><div>${o1 ? `<div>${o1}</div>` : ''}${o2 ? `<div style="color:#475569;margin-top:2px;">${o2}</div>` : ''}</div></div>` : ''}
+          </div>
+        </div>
+      `;
+    };
+
+    document.getElementById('mcNum').innerHTML = `
+      ${makeCompareCard('📊 Classifica Generale', s.genCasa, s.genOspite)}
+      ${makeCompareCard('🏟️ Rendimento Casa vs Trasferta', s.ctCasa, s.ctOspite)}
+      ${makeCompareCard('🔥 Ultime 5 Partite (Generale)', s.u5Casa, s.u5Ospite)}
+      ${makeCompareCard('⚡ Ultime 5 in Casa vs Ultime 5 in Trasferta', s.u5ctCasa, s.u5ctOspite)}
+      ${makeDoubleCard('🥅 Goal Fatti e Subiti (Attacco & Difesa)', s.gfCasaGen, s.gfCasaSpec, s.gfOspiteGen, s.gfOspiteSpec)}
+      ${makeDoubleCard('📅 Ultime Partite (Generale e Casa/Trasferta)', s.lastCasaGen, s.lastCasaSpec, s.lastOspiteGen, s.lastOspiteSpec)}
+      ${s.precedente ? `<div class="mc-prev-box">🕰️ PRECEDENTE: ${s.precedente}</div>` : ''}
+    `;
+
+    // TAB 2: BOMBER & ROSE
+    const scC = mcData.scorersCasa || [];
+    const scO = mcData.scorersOspite || [];
+    const scorersHtml = (scC.length || scO.length) ? `
+      <div class="mc-box">
+        <div class="mc-box-title">⚽ Classifica Marcatori Interna</div>
+        <div class="scorer-grid">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:${colC};margin-bottom:4px;">${cName}</div>
+            ${scC.map(x => `<div class="scorer-row"><span>${x.nome}</span><span class="scorer-gol">${x.gol}</span></div>`).join('')}
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:800;color:${colO};margin-bottom:4px;">${oName}</div>
+            ${scO.map(x => `<div class="scorer-row"><span>${x.nome}</span><span class="scorer-gol">${x.gol}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    document.getElementById('mcRose').innerHTML = `
+      ${scorersHtml}
+      <div class="roster-switch">
+        <button class="r-sw-btn ${activeRosterSide==='casa'?'active':''}" onclick="switchRoster('casa')">Rosa ${cName}</button>
+        <button class="r-sw-btn ${activeRosterSide==='ospite'?'active':''}" onclick="switchRoster('ospite')">Rosa ${oName}</button>
+      </div>
+      <div id="mcRosterBox"></div>
+    `;
+    renderMcRosterList();
+
+    // TAB 3: AREA STAMPA
+    document.getElementById('mcStampa').innerHTML = `
+      <div class="mc-box">
+        <div class="mc-box-title">🗞️ Strumenti Rapidi per Giornalisti</div>
+        <p style="font-size:12px;color:#475569;margin-bottom:10px;line-height:1.4;">
+          Copia in un click le formazioni ufficiali e la panchina già formattate per articoli, radiocronache o invio su WhatsApp.
+        </p>
+        <button class="copy-distinta-btn" id="btnCopyDist" onclick="copyDistinta()">📋 COPIA DISTINTA / FORMAZIONI</button>
+      </div>
+      <div class="mc-box">
+        <div class="mc-box-title">🔗 Canali Ufficiali Manfredonia Calcio 1932</div>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+          <a href="https://www.manfredoniacalcio1932.net" target="_blank" style="color:#005596;font-weight:700;text-decoration:none;">🌐 Sito Ufficiale — manfredoniacalcio1932.net</a>
+          <a href="https://whatsapp.com/channel/0029VajBpyKGk1FqU90IeV1I" target="_blank" style="color:#005596;font-weight:700;text-decoration:none;">💬 Canale WhatsApp Ufficiale</a>
+          <a href="https://www.instagram.com/manfredonia_calcio1932" target="_blank" style="color:#005596;font-weight:700;text-decoration:none;">📸 Instagram Ufficiale</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function switchRoster(side) {
+    activeRosterSide = side;
+    renderMatchCenter();
+  }
+
+  function renderMcRosterList() {
+    const box = document.getElementById('mcRosterBox');
+    if (!box || !mcData) return;
+    const list = activeRosterSide === 'casa' ? (mcData.rosterCasa || []) : (mcData.rosterOspite || []);
+    const bgCol = activeRosterSide === 'casa' ? (currentData?.casa?.colore || '#005596') : (currentData?.ospite?.colore || '#dc2626');
+    const roles = ['PORTIERI', 'DIFENSORI', 'CENTROCAMPISTI', 'ATTACCANTI'];
+
+    if (!list.length) {
+      box.innerHTML = `<div style="text-align:center;padding:16px;color:#94a3b8;font-size:12px;">Rosa non ancora inserita</div>`;
+      return;
+    }
+
+    box.innerHTML = roles.map(role => {
+      const group = list.filter(p => (p.ruolo || '').toUpperCase() === role);
+      if (!group.length) return '';
+      return `
+        <div class="half-bar">${role}</div>
+        ${group.map(p => {
+          const yrNum = parseInt(p.anno, 10);
+          const isUnder = !isNaN(yrNum) && yrNum >= 6 && yrNum <= 25;
+          return `
+            <div class="roster-item">
+              <span class="r-num ${p.num ? '' : 'empty'}" style="${p.num ? `background:${bgCol}` : ''}">${p.num || '—'}</span>
+              <span class="r-name">${p.nome}</span>
+              ${isUnder ? `<span class="under-badge">UNDER</span>` : ''}
+              ${p.anno ? `<span class="r-yr">'${p.anno}</span>` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }).join('');
+  }
+
+  function copyDistinta() {
+    if (!currentData) return;
+    const d = currentData;
+    const fmtList = arr => (arr || []).map(p => `${p.num ? p.num + ' ' : ''}${p.nome}`).join(', ');
+    const txt = [
+      `⚽ ${d.casa.nome.toUpperCase()} - ${d.ospite.nome.toUpperCase()}`,
+      `🏆 ${d.competizione || ''} | ${d.dataOra || ''}`,
+      ``,
+      `🔵 ${d.casa.nome.toUpperCase()}: ${fmtList(d.formazioni.casaTitolari)}`,
+      `A disp.: ${fmtList(d.formazioni.casaPanchina)}`,
+      d.casa.allenatore ? `All.: ${d.casa.allenatore}` : '',
+      ``,
+      `🔴 ${d.ospite.nome.toUpperCase()}: ${fmtList(d.formazioni.ospiteTitolari)}`,
+      `A disp.: ${fmtList(d.formazioni.ospitePanchina)}`,
+      d.ospite.allenatore ? `All.: ${d.ospite.allenatore}` : ''
+    ].filter(line => line !== null).join('\n');
+
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById('btnCopyDist');
+      btn.innerText = "✅ DISTINTA COPIATA NEGLI APPUNTI!";
+      setTimeout(() => btn.innerText = "📋 COPIA DISTINTA / FORMAZIONI", 2500);
+    });
   }
 
   async function loadMatchData() {

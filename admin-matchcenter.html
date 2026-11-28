@@ -7,8 +7,8 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #0f172a; color: #f8fafc; padding: 12px; padding-bottom: 80px; }
-  .wrap { max-width: 820px; margin: 0 auto; }
+  body { background: #0f172a; color: #f8fafc; padding: 12px; padding-bottom: 85px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
   
   .top-bar {
     background: linear-gradient(135deg, #002244 0%, #005596 100%);
@@ -20,19 +20,23 @@
   .top-bar p { font-size: 12px; color: #bae6fd; margin-top: 2px; }
 
   .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; border: 1px solid #334155; }
-  .card-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #38bdf8; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #38bdf8; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .sub-sec-title { font-size: 11.5px; font-weight: 900; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #334155; }
 
-  label { display: block; font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; }
+  label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; }
   input[type="text"], input[type="password"], textarea, select {
     width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff;
-    padding: 8px 10px; border-radius: 8px; font-size: 13px; outline: none;
+    padding: 7px 9px; border-radius: 8px; font-size: 12.5px; outline: none;
   }
   input:focus, textarea:focus, select:focus { border-color: #38bdf8; }
-  textarea { min-height: 150px; resize: vertical; font-family: monospace; font-size: 12px; }
+  textarea { min-height: 140px; resize: vertical; font-family: monospace; font-size: 12px; }
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+
+  .team-box-edit { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
+  .team-box-head { font-size: 11px; font-weight: 900; color: #38bdf8; margin-bottom: 8px; text-transform: uppercase; }
 
   .btn {
     border: none; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 800;
@@ -42,7 +46,6 @@
   .btn-primary:hover { background: #0369a1; }
   .btn-success { background: #16a34a; color: #fff; }
   .btn-success:hover { background: #15803d; }
-  .btn-warn { background: #d97706; color: #fff; }
   .btn-danger { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 11px; }
   .btn-ghost { background: #334155; color: #e2e8f0; font-size: 11.5px; padding: 6px 10px; }
 
@@ -57,11 +60,10 @@
     display: flex; gap: 6px; align-items: center; background: #0f172a;
     padding: 7px; border-radius: 8px; margin-bottom: 6px; border: 1px solid #334155;
   }
-  .item-row input { padding: 6px 8px; font-size: 12.5px; }
-  .w-num { width: 55px !important; text-align: center; font-weight: 800; }
-  .w-yr { width: 55px !important; text-align: center; }
-  .w-role { width: 130px !important; }
-  .w-gol { width: 65px !important; text-align: center; font-weight: 800; }
+  .w-num { width: 52px !important; text-align: center; font-weight: 800; }
+  .w-yr { width: 52px !important; text-align: center; }
+  .w-role { width: 115px !important; }
+  .w-gol { width: 62px !important; text-align: center; font-weight: 800; }
 
   .save-bar {
     position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a;
@@ -77,7 +79,7 @@
   <div class="top-bar">
     <div>
       <h1>📋 ADMIN 2 — CARTELLA STAMPA / MATCH CENTER</h1>
-      <p>Manfredonia Calcio 1932 • Pre-partita, Statistiche, Marcatori e Rose</p>
+      <p>Confronto schematico, Marcatori e Rose Squadre</p>
     </div>
     <button class="btn btn-ghost" onclick="loadFromGist()">🔄 Ricarica dati online</button>
   </div>
@@ -87,133 +89,207 @@
     <div class="card-title">🔑 Connessione GitHub Gist</div>
     <div class="grid-2">
       <div>
-        <label>GitHub Token (salvato sul tuo dispositivo)</label>
+        <label>GitHub Token</label>
         <input type="password" id="ghToken" placeholder="ghp_..." onchange="saveLocalConfig()">
       </div>
       <div>
-        <label>Gist ID (il tuo Gist attuale della diretta)</label>
+        <label>Gist ID</label>
         <input type="text" id="gistId" value="56a02aeaf74c413358c91b385c2d83d6" onchange="saveLocalConfig()">
       </div>
     </div>
   </div>
 
-  <!-- IMPORTAZIONE RAPIDA NOTE + EXCEL -->
+  <!-- IMPORTAZIONE RAPIDA -->
   <div class="card">
-    <div class="card-title">⚡ 1. Importazione Rapida (Note + Excel Rose)</div>
-    
-    <div class="grid-2" style="margin-bottom: 12px;">
+    <div class="card-title">⚡ 1. Importa Blocco Note & Excel Rose</div>
+    <div class="grid-2" style="margin-bottom: 10px;">
       <div>
-        <label>Squadra Casa (es. MANFREDONIA)</label>
+        <label>Squadra Casa</label>
         <input type="text" id="teamCasa" value="MANFREDONIA">
       </div>
       <div>
-        <label>Squadra Ospite (es. MARTINA)</label>
+        <label>Squadra Ospite</label>
         <input type="text" id="teamOspite" value="MARTINA">
       </div>
     </div>
 
     <div style="margin-bottom: 12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <label style="margin:0;">Incolla qui il testo del Blocco Note (oppure carica il .txt)</label>
+        <label style="margin:0;">Incolla il Blocco Note oppure carica .TXT</label>
         <label class="btn btn-ghost" style="margin:0; cursor:pointer;">
           📄 Carica .TXT
           <input type="file" accept=".txt" style="display:none" onchange="handleTxtUpload(event)">
         </label>
       </div>
-      <textarea id="rawNotes" placeholder="Incolla qui tutto il contenuto del tuo file Note (GENERALE, CASA VS TRASF, ULTIME 5 PARTITE, GOAL FATTI E SUBITI, MARCATORI, PRECEDENTE...)"></textarea>
-      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="parseNotes()">⚙️ Estrai e Compila Tutte le Statistiche</button>
-        <button class="btn btn-ghost" onclick="document.getElementById('rawNotes').value=''">Pulisci box</button>
+      <textarea id="rawNotes" placeholder="Incolla qui le note (GENERALE, CASA VS TRASF, ULTIME 5 PARTITE, GOAL FATTI E SUBITI, MARCATORI, PRECEDENTE...)"></textarea>
+      <div style="margin-top:8px; display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="parseNotes()">⚙️ Estrai nei Campi Schematici</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('rawNotes').value=''">Pulisci</button>
       </div>
     </div>
 
     <div class="grid-2">
       <label class="file-drop">
-        <strong>📊 Carica Excel Rosa CASA (.xlsx)</strong><br>
-        <span style="font-size:11px; color:#94a3b8;">Colonne: Numero | Cognome Nome | Anno (es. 06)</span>
+        <strong>📊 Carica Excel Rosa CASA (.xlsx)</strong>
         <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event, 'casa')">
       </label>
       <label class="file-drop">
-        <strong>📊 Carica Excel Rosa OSPITE (.xlsx)</strong><br>
-        <span style="font-size:11px; color:#94a3b8;">Colonne: Numero (opz.) | Cognome Nome | Anno</span>
+        <strong>📊 Carica Excel Rosa OSPITE (.xlsx)</strong>
         <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event, 'ospite')">
       </label>
     </div>
   </div>
 
-  <!-- MODIFICA MANUALE STATISTICHE -->
+  <!-- MODIFICA SCHEMATICA -->
   <div class="card">
-    <div class="card-title">📊 2. Verifica e Modifica Statistiche</div>
+    <div class="card-title">📊 2. Dati Schematici (Modifica qualsiasi casella al volo)</div>
 
-    <div style="margin-bottom:12px;">
-      <label style="color:#38bdf8;">CLASSIFICA GENERALE</label>
-      <div class="grid-2">
-        <input type="text" id="genCasa" placeholder="Casa: es. 7° POSTO - 21 PUNTI (6V 3N 4P) (19GF 17GS)">
-        <input type="text" id="genOspite" placeholder="Ospite: es. 3° POSTO - 23 PUNTI (7V 2N 4P) (22GF 14GS)">
-      </div>
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label style="color:#38bdf8;">RENDIMENTO CASA VS TRASFERTA</label>
-      <div class="grid-2">
-        <input type="text" id="ctCasa" placeholder="Casa in casa: es. 13 PUNTI - 4V 1N 1P - 12GF 6GS (6 GARE)">
-        <input type="text" id="ctOspite" placeholder="Ospite fuori: es. 10 PUNTI - 3V 1N 2P - 11GF 8GS (6 GARE)">
-      </div>
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label style="color:#38bdf8;">ULTIME 5 PARTITE (GENERALE)</label>
-      <div class="grid-2">
-        <input type="text" id="u5Casa" placeholder="Casa ultime 5: es. 7 PUNTI - 2V 1N 2P - 7GF 8GS">
-        <input type="text" id="u5Ospite" placeholder="Ospite ultime 5: es. 5 PUNTI - 1V 2N 2P - 6GF 7GS">
-      </div>
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label style="color:#38bdf8;">ULTIME 5 IN CASA VS ULTIME 5 IN TRASFERTA</label>
-      <div class="grid-2">
-        <input type="text" id="u5ctCasa" placeholder="Casa ultime 5 in casa: es. 12 PUNTI - 4V 0N 1P - 10GF 4GS">
-        <input type="text" id="u5ctOspite" placeholder="Ospite ultime 5 fuori: es. 10 PUNTI - 3V 1N 1P - 8GF 4GS">
-      </div>
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label style="color:#38bdf8;">GOAL FATTI E SUBITI (ATTACCO E DIFESA)</label>
-      <div class="grid-2">
-        <div>
-          <input type="text" id="gfCasaGen" placeholder="Casa Generale (es. 7° miglior attacco 19 GF, 7° difesa 17 GS)" style="margin-bottom:6px;">
-          <input type="text" id="gfCasaSpec" placeholder="Casa in Casa (es. 6° miglior attacco 12 GF, 5° difesa 6 GS)">
+    <!-- GENERALE -->
+    <div class="sub-sec-title">1. Classifica Generale</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA</div>
+        <div class="grid-4">
+          <div><label>Posizione</label><input type="text" id="gen_c_pos" placeholder="7^"></div>
+          <div><label>Punti</label><input type="text" id="gen_c_pt" placeholder="21"></div>
+          <div><label>V - N - P</label><input type="text" id="gen_c_vnp" placeholder="6V 3N 4P"></div>
+          <div><label>GF - GS</label><input type="text" id="gen_c_gfgs" placeholder="19 - 17"></div>
         </div>
-        <div>
-          <input type="text" id="gfOspiteGen" placeholder="Ospite Generale (es. 4° miglior attacco 22 GF, 4° difesa 14 GS)" style="margin-bottom:6px;">
-          <input type="text" id="gfOspiteSpec" placeholder="Ospite Trasferta (es. 3° miglior attacco 11 GF, 2° difesa 8 GS)">
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE</div>
+        <div class="grid-4">
+          <div><label>Posizione</label><input type="text" id="gen_o_pos" placeholder="3^"></div>
+          <div><label>Punti</label><input type="text" id="gen_o_pt" placeholder="23"></div>
+          <div><label>V - N - P</label><input type="text" id="gen_o_vnp" placeholder="7V 2N 4P"></div>
+          <div><label>GF - GS</label><input type="text" id="gen_o_gfgs" placeholder="22 - 14"></div>
         </div>
       </div>
     </div>
 
-    <div style="margin-bottom:12px;">
-      <label style="color:#38bdf8;">ULTIME PARTITE DISPUTATE</label>
-      <div class="grid-2">
-        <div>
-          <input type="text" id="lastCasaGen" placeholder="Ultima gara Casa (es. FRANCAVILLA-MANFREDONIA 2-3)" style="margin-bottom:6px;">
-          <input type="text" id="lastCasaSpec" placeholder="Ultima in Casa (es. MANFREDONIA-PALMESE 1-4)">
+    <!-- CASA VS TRASFERTA -->
+    <div class="sub-sec-title">2. Rendimento Casa (Casa) vs Trasferta (Ospite)</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA (IN CASA)</div>
+        <div class="grid-4">
+          <div><label>Punti</label><input type="text" id="ct_c_pt" placeholder="13"></div>
+          <div><label>V - N - P</label><input type="text" id="ct_c_vnp" placeholder="4V 1N 1P"></div>
+          <div><label>GF - GS</label><input type="text" id="ct_c_gfgs" placeholder="12 - 6"></div>
+          <div><label>Gare</label><input type="text" id="ct_c_gare" placeholder="6"></div>
         </div>
-        <div>
-          <input type="text" id="lastOspiteGen" placeholder="Ultima gara Ospite (es. MARTINA-BRINDISI 1-1)" style="margin-bottom:6px;">
-          <input type="text" id="lastOspiteSpec" placeholder="Ultima in Trasferta (es. PALMESE-MARTINA 2-0)">
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE (IN TRASFERTA)</div>
+        <div class="grid-4">
+          <div><label>Punti</label><input type="text" id="ct_o_pt" placeholder="10"></div>
+          <div><label>V - N - P</label><input type="text" id="ct_o_vnp" placeholder="3V 1N 2P"></div>
+          <div><label>GF - GS</label><input type="text" id="ct_o_gfgs" placeholder="11 - 8"></div>
+          <div><label>Gare</label><input type="text" id="ct_o_gare" placeholder="6"></div>
         </div>
       </div>
     </div>
 
+    <!-- ULTIME 5 PARTITE -->
+    <div class="sub-sec-title">3. Ultime 5 Partite (Generale)</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5_c_pt" placeholder="7"></div>
+          <div><label>V - N - P</label><input type="text" id="u5_c_vnp" placeholder="2V 1N 2P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5_c_gfgs" placeholder="7 - 8"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5_o_pt" placeholder="5"></div>
+          <div><label>V - N - P</label><input type="text" id="u5_o_vnp" placeholder="1V 2N 2P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5_o_gfgs" placeholder="6 - 7"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ULTIME 5 CASA VS TRASF -->
+    <div class="sub-sec-title">4. Ultime 5 in Casa vs Ultime 5 in Trasferta</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA (ULTIME 5 IN CASA)</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5ct_c_pt" placeholder="12"></div>
+          <div><label>V - N - P</label><input type="text" id="u5ct_c_vnp" placeholder="4V 0N 1P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5ct_c_gfgs" placeholder="10 - 4"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE (ULTIME 5 TRASFERTA)</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5ct_o_pt" placeholder="10"></div>
+          <div><label>V - N - P</label><input type="text" id="u5ct_o_vnp" placeholder="3V 1N 1P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5ct_o_gfgs" placeholder="8 - 4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING ATTACCO E DIFESA -->
+    <div class="sub-sec-title">5. Ranking Attacco e Difesa (Posizioni nel Girone)</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA</div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div><label>Attacco Generale</label><input type="text" id="rk_c_att_gen" placeholder="7^ (19 GF)"></div>
+          <div><label>Difesa Generale</label><input type="text" id="rk_c_dif_gen" placeholder="7^ (17 GS)"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Attacco in Casa</label><input type="text" id="rk_c_att_spec" placeholder="6^ (12 GF)"></div>
+          <div><label>Difesa in Casa</label><input type="text" id="rk_c_dif_spec" placeholder="5^ (6 GS)"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE</div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div><label>Attacco Generale</label><input type="text" id="rk_o_att_gen" placeholder="4^ (22 GF)"></div>
+          <div><label>Difesa Generale</label><input type="text" id="rk_o_dif_gen" placeholder="4^ (14 GS)"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Attacco Trasferta</label><input type="text" id="rk_o_att_spec" placeholder="3^ (11 GF)"></div>
+          <div><label>Difesa Trasferta</label><input type="text" id="rk_o_dif_spec" placeholder="2^ (8 GS)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ULTIME PARTITE E PRECEDENTE -->
+    <div class="sub-sec-title">6. Ultime Partite & Precedente</div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label>Ultima Partita CASA (Generale)</label>
+        <input type="text" id="last_c_gen" placeholder="FRANCAVILLA-MANFREDONIA 2-3 (22 NOVEMBRE)">
+      </div>
+      <div>
+        <label>Ultima Partita OSPITE (Generale)</label>
+        <input type="text" id="last_o_gen" placeholder="MARTINA - BRINDISI 1-1 (22 NOVEMBRE)">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label>Ultima in CASA (Casa)</label>
+        <input type="text" id="last_c_spec" placeholder="MANFREDONIA - PALMESE 1-4 (15 NOVEMBRE)">
+      </div>
+      <div>
+        <label>Ultima in TRASFERTA (Ospite)</label>
+        <input type="text" id="last_o_spec" placeholder="PALMESE - MARTINA 2-0 (8 NOVEMBRE)">
+      </div>
+    </div>
     <div>
-      <label style="color:#38bdf8;">PRECEDENTE</label>
-      <input type="text" id="precedente" placeholder="es. MANFREDONIA - MARTINA 1-0 (12 OTTOBRE 2025)">
+      <label>Precedente Anno Scorso</label>
+      <input type="text" id="precedente" placeholder="MANFREDONIA - MARTINA 1-0 (12 OTTOBRE 2025)">
     </div>
   </div>
 
   <!-- MARCATORI -->
   <div class="card">
-    <div class="card-title">⚽ 3. Classifica Marcatori Interna</div>
+    <div class="card-title">⚽ 3. Marcatori Squadre</div>
     <div class="grid-2">
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -234,7 +310,7 @@
 
   <!-- ROSE -->
   <div class="card">
-    <div class="card-title">👕 4. Rose Squadre (Modifica rapida giocatori, numeri e anni)</div>
+    <div class="card-title">👕 4. Rose Squadre</div>
     <div class="grid-2">
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -260,20 +336,24 @@
 </div>
 
 <script>
+  const STAT_FIELDS = [
+    'gen_c_pos','gen_c_pt','gen_c_vnp','gen_c_gfgs',
+    'gen_o_pos','gen_o_pt','gen_o_vnp','gen_o_gfgs',
+    'ct_c_pt','ct_c_vnp','ct_c_gfgs','ct_c_gare',
+    'ct_o_pt','ct_o_vnp','ct_o_gfgs','ct_o_gare',
+    'u5_c_pt','u5_c_vnp','u5_c_gfgs',
+    'u5_o_pt','u5_o_vnp','u5_o_gfgs',
+    'u5ct_c_pt','u5ct_c_vnp','u5ct_c_gfgs',
+    'u5ct_o_pt','u5ct_o_vnp','u5ct_o_gfgs',
+    'rk_c_att_gen','rk_c_dif_gen','rk_c_att_spec','rk_c_dif_spec',
+    'rk_o_att_gen','rk_o_dif_gen','rk_o_att_spec','rk_o_dif_spec',
+    'last_c_gen','last_o_gen','last_c_spec','last_o_spec','precedente'
+  ];
+
   let mcData = {
     teamCasa: "MANFREDONIA",
     teamOspite: "MARTINA",
-    stats: {
-      genCasa: "", genOspite: "",
-      ctCasa: "", ctOspite: "",
-      u5Casa: "", u5Ospite: "",
-      u5ctCasa: "", u5ctOspite: "",
-      gfCasaGen: "", gfCasaSpec: "",
-      gfOspiteGen: "", gfOspiteSpec: "",
-      lastCasaGen: "", lastCasaSpec: "",
-      lastOspiteGen: "", lastOspiteSpec: "",
-      precedente: ""
-    },
+    stats: {},
     scorersCasa: [],
     scorersOspite: [],
     rosterCasa: [],
@@ -309,8 +389,30 @@
     reader.readAsText(file);
   }
 
-  function cleanTeamPrefix(line) {
-    return line.replace(/^(MANFREDONIA|MANF|MAN|MARTINA|MART|MAR)\s*[-:]?\s*/i, '').trim();
+  function extractLineTokens(line) {
+    const posMatch = line.match(/(\d+\s*[\^°])/);
+    const ptMatch = line.match(/(\d+)\s*PUNTI/i);
+    const vnpMatch = line.match(/(\d+\s*V\s*\d+\s*[NP]\s*\d+\s*P)/i);
+    const gfMatch = line.match(/(\d+)\s*GF/i);
+    const gsMatch = line.match(/(\d+)\s*GS/i);
+    const gareMatch = line.match(/SU\s*(\d+)\s*PARTITE/i);
+
+    return {
+      pos: posMatch ? posMatch[1].replace(/\s+/g, '') : '',
+      pt: ptMatch ? ptMatch[1] : '',
+      vnp: vnpMatch ? vnpMatch[1].replace(/\s+/g, ' ').toUpperCase() : '',
+      gfgs: (gfMatch && gsMatch) ? `${gfMatch[1]} - ${gsMatch[1]}` : '',
+      gare: gareMatch ? gareMatch[1] : ''
+    };
+  }
+
+  function extractRankingTokens(line) {
+    const attM = line.match(/(\d+\s*[\^°])[^0-9]*ATTACCO[^0-9]*(\d+)\s*GF/i);
+    const difM = line.match(/(\d+\s*[\^°])[^0-9]*DIFESA[^0-9]*(\d+)\s*GS/i);
+    return {
+      att: attM ? `${attM[1].replace(/\s+/g, '')} (${attM[2]} GF)` : '',
+      dif: difM ? `${difM[1].replace(/\s+/g, '')} (${difM[2]} GS)` : ''
+    };
   }
 
   function parseNotes() {
@@ -347,40 +449,81 @@
       if (up.startsWith('PRECEDENTE')) { section = 'PRECEDENTE'; continue; }
 
       if (section === 'GENERALE') {
-        if (isCasaLine(l)) document.getElementById('genCasa').value = cleanTeamPrefix(l);
-        else if (isOspiteLine(l)) document.getElementById('genOspite').value = cleanTeamPrefix(l);
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('gen_c_pos').value = t.pos;
+          document.getElementById('gen_c_pt').value = t.pt;
+          document.getElementById('gen_c_vnp').value = t.vnp;
+          document.getElementById('gen_c_gfgs').value = t.gfgs;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('gen_o_pos').value = t.pos;
+          document.getElementById('gen_o_pt').value = t.pt;
+          document.getElementById('gen_o_vnp').value = t.vnp;
+          document.getElementById('gen_o_gfgs').value = t.gfgs;
+        }
       } else if (section === 'CASA_TRASF') {
-        if (isCasaLine(l)) document.getElementById('ctCasa').value = cleanTeamPrefix(l);
-        else if (isOspiteLine(l)) document.getElementById('ctOspite').value = cleanTeamPrefix(l);
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('ct_c_pt').value = t.pt;
+          document.getElementById('ct_c_vnp').value = t.vnp;
+          document.getElementById('ct_c_gfgs').value = t.gfgs;
+          document.getElementById('ct_c_gare').value = t.gare;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('ct_o_pt').value = t.pt;
+          document.getElementById('ct_o_vnp').value = t.vnp;
+          document.getElementById('ct_o_gfgs').value = t.gfgs;
+          document.getElementById('ct_o_gare').value = t.gare;
+        }
       } else if (section === 'ULTIME_5') {
-        if (isCasaLine(l)) document.getElementById('u5Casa').value = cleanTeamPrefix(l);
-        else if (isOspiteLine(l)) document.getElementById('u5Ospite').value = cleanTeamPrefix(l);
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('u5_c_pt').value = t.pt;
+          document.getElementById('u5_c_vnp').value = t.vnp;
+          document.getElementById('u5_c_gfgs').value = t.gfgs;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('u5_o_pt').value = t.pt;
+          document.getElementById('u5_o_vnp').value = t.vnp;
+          document.getElementById('u5_o_gfgs').value = t.gfgs;
+        }
       } else if (section === 'ULTIME_5_CT') {
-        if (isCasaLine(l)) document.getElementById('u5ctCasa').value = cleanTeamPrefix(l);
-        else if (isOspiteLine(l)) document.getElementById('u5ctOspite').value = cleanTeamPrefix(l);
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('u5ct_c_pt').value = t.pt;
+          document.getElementById('u5ct_c_vnp').value = t.vnp;
+          document.getElementById('u5ct_c_gfgs').value = t.gfgs;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('u5ct_o_pt').value = t.pt;
+          document.getElementById('u5ct_o_vnp').value = t.vnp;
+          document.getElementById('u5ct_o_gfgs').value = t.gfgs;
+        }
       } else if (section === 'GOAL') {
+        const rk = extractRankingTokens(l);
         if (isCasaLine(l)) {
           gfSide = 'casa';
-          document.getElementById('gfCasaGen').value = cleanTeamPrefix(l);
+          document.getElementById('rk_c_att_gen').value = rk.att;
+          document.getElementById('rk_c_dif_gen').value = rk.dif;
         } else if (isOspiteLine(l)) {
           gfSide = 'ospite';
-          document.getElementById('gfOspiteGen').value = cleanTeamPrefix(l);
+          document.getElementById('rk_o_att_gen').value = rk.att;
+          document.getElementById('rk_o_dif_gen').value = rk.dif;
         } else if (gfSide === 'casa') {
-          document.getElementById('gfCasaSpec').value = l;
+          document.getElementById('rk_c_att_spec').value = rk.att;
+          document.getElementById('rk_c_dif_spec').value = rk.dif;
         } else if (gfSide === 'ospite') {
-          document.getElementById('gfOspiteSpec').value = l;
+          document.getElementById('rk_o_att_spec').value = rk.att;
+          document.getElementById('rk_o_dif_spec').value = rk.dif;
         }
       } else if (section === 'ULTIME_PARTITE') {
-        if (up.includes(casaName) && !document.getElementById('lastCasaGen').value) {
-          document.getElementById('lastCasaGen').value = l;
+        if (up.includes(casaName) && !document.getElementById('last_c_gen').value) {
+          document.getElementById('last_c_gen').value = l;
         } else if (up.includes(ospiteName)) {
-          document.getElementById('lastOspiteGen').value = l;
+          document.getElementById('last_o_gen').value = l;
         }
       } else if (section === 'ULTIME_PARTITE_CT') {
-        if (up.includes(casaName) && !document.getElementById('lastCasaSpec').value) {
-          document.getElementById('lastCasaSpec').value = l;
+        if (up.includes(casaName) && !document.getElementById('last_c_spec').value) {
+          document.getElementById('last_c_spec').value = l;
         } else if (up.includes(ospiteName)) {
-          document.getElementById('lastOspiteSpec').value = l;
+          document.getElementById('last_o_spec').value = l;
         }
       } else if (section === 'MARCATORI') {
         if (up === casaName || up === casaShort) { subTeam = 'casa'; continue; }
@@ -399,7 +542,7 @@
     if (scorersC.length) mcData.scorersCasa = scorersC;
     if (scorersO.length) mcData.scorersOspite = scorersO;
     renderScorers();
-    setStatus("✅ Note estratte e compilate! Controlla i campi qui sotto.");
+    setStatus("✅ Dati estratti nelle caselle schematiche! Controlla e poi pubblica.");
   }
 
   function handleExcelUpload(e, side) {
@@ -428,14 +571,11 @@
           return;
         }
 
-        // Caso A: 3 colonne (Numero | Nome | Anno) oppure (Vuoto | Nome | Anno)
         if (c1 && isNaN(Number(c1))) {
           const num = c0 && !isNaN(Number(c0)) ? c0 : '';
           const anno = c2 ? c2.padStart(2, '0') : '';
           players.push({ ruolo: currentRole, num, nome: c1, anno });
-        }
-        // Caso B: 2 colonne (Nome | Anno) senza colonna numero
-        else if (c0 && isNaN(Number(c0)) && !c2) {
+        } else if (c0 && isNaN(Number(c0)) && !c2) {
           const anno = c1 ? c1.padStart(2, '0') : '';
           players.push({ ruolo: currentRole, num: '', nome: c0, anno });
         }
@@ -517,32 +657,18 @@
   function collectFormToData() {
     mcData.teamCasa = document.getElementById('teamCasa').value.trim() || 'MANFREDONIA';
     mcData.teamOspite = document.getElementById('teamOspite').value.trim() || 'OSPITE';
-    mcData.stats = {
-      genCasa: document.getElementById('genCasa').value.trim(),
-      genOspite: document.getElementById('genOspite').value.trim(),
-      ctCasa: document.getElementById('ctCasa').value.trim(),
-      ctOspite: document.getElementById('ctOspite').value.trim(),
-      u5Casa: document.getElementById('u5Casa').value.trim(),
-      u5Ospite: document.getElementById('u5Ospite').value.trim(),
-      u5ctCasa: document.getElementById('u5ctCasa').value.trim(),
-      u5ctOspite: document.getElementById('u5ctOspite').value.trim(),
-      gfCasaGen: document.getElementById('gfCasaGen').value.trim(),
-      gfCasaSpec: document.getElementById('gfCasaSpec').value.trim(),
-      gfOspiteGen: document.getElementById('gfOspiteGen').value.trim(),
-      gfOspiteSpec: document.getElementById('gfOspiteSpec').value.trim(),
-      lastCasaGen: document.getElementById('lastCasaGen').value.trim(),
-      lastCasaSpec: document.getElementById('lastCasaSpec').value.trim(),
-      lastOspiteGen: document.getElementById('lastOspiteGen').value.trim(),
-      lastOspiteSpec: document.getElementById('lastOspiteSpec').value.trim(),
-      precedente: document.getElementById('precedente').value.trim()
-    };
+    mcData.stats = {};
+    STAT_FIELDS.forEach(k => {
+      const el = document.getElementById(k);
+      mcData.stats[k] = el ? el.value.trim() : '';
+    });
   }
 
   function populateFormFromData() {
     document.getElementById('teamCasa').value = mcData.teamCasa || 'MANFREDONIA';
     document.getElementById('teamOspite').value = mcData.teamOspite || 'OSPITE';
     const s = mcData.stats || {};
-    Object.keys(s).forEach(k => {
+    STAT_FIELDS.forEach(k => {
       const el = document.getElementById(k);
       if (el) el.value = s[k] || '';
     });
@@ -562,7 +688,7 @@
         populateFormFromData();
         setStatus("✅ Dati Cartella Stampa caricati!");
       } else {
-        setStatus("Nessun dato Cartella Stampa ancora salvato (pronto per la prima pubblicazione).");
+        setStatus("Nessun dato salvato ancora (pronto per la pubblicazione).");
       }
     } catch (e) {
       setStatus("Errore caricamento Gist", true);
@@ -592,9 +718,9 @@
         })
       });
       if (!res.ok) throw new Error("Errore HTTP " + res.status);
-      setStatus("✅ PUBBLICATO! La Cartella Stampa è aggiornata online.");
+      setStatus("✅ PUBBLICATO! La Cartella Stampa schematica è live.");
     } catch (e) {
-      setStatus("❌ Errore durante il salvataggio: controlla il Token.", true);
+      setStatus("❌ Errore salvataggio: controlla il Token.", true);
     }
   }
 

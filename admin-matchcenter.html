@@ -60,10 +60,17 @@
     display: flex; gap: 6px; align-items: center; background: #0f172a;
     padding: 7px; border-radius: 8px; margin-bottom: 6px; border: 1px solid #334155;
   }
-  .w-num { width: 52px !important; text-align: center; font-weight: 800; }
-  .w-yr { width: 52px !important; text-align: center; }
-  .w-role { width: 115px !important; }
+  .w-num { width: 48px !important; text-align: center; font-weight: 800; flex-shrink: 0; }
+  .w-role { width: 85px !important; flex-shrink: 0; }
   .w-gol { width: 62px !important; text-align: center; font-weight: 800; }
+
+  .under-chk-wrap {
+    display: inline-flex; align-items: center; gap: 4px; background: #1e293b;
+    border: 1px solid #334155; padding: 5px 7px; border-radius: 7px;
+    font-size: 10.5px; font-weight: 800; color: #4ade80; cursor: pointer;
+    margin: 0; flex-shrink: 0; user-select: none;
+  }
+  .under-chk-wrap input { width: 14px; height: 14px; accent-color: #16a34a; cursor: pointer; }
 
   .save-bar {
     position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a;
@@ -304,7 +311,7 @@
 
   <!-- ROSE -->
   <div class="card">
-    <div class="card-title">👕 4. Rose Squadre</div>
+    <div class="card-title">👕 4. Rose Squadre (Spunta "UNDER" per evidenziarli in Cartella Stampa)</div>
     <div class="grid-2">
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -539,12 +546,6 @@
     setStatus("✅ Dati estratti nelle caselle schematiche! Controlla e poi pubblica.");
   }
 
-  function formatYear2Digits(raw) {
-    const clean = String(raw ?? '').trim().replace(/^'/, '');
-    if (!clean || !/^\d+$/.test(clean)) return '';
-    return clean.length === 4 ? clean.slice(-2) : clean.padStart(2, '0');
-  }
-
   function handleExcelUpload(e, side) {
     const file = e.target.files[0];
     if (!file) return;
@@ -569,27 +570,29 @@
           return;
         }
 
-        // Trova la cella del nome (la prima cella con lettere di almeno 3 caratteri)
         const nameIdx = cells.findIndex(c => c.length >= 3 && /[a-zA-ZÀ-ÿ]/.test(c));
         if (nameIdx === -1) return;
 
         const nome = cells[nameIdx];
         if (/^(NUMERO|MAGLIA|GIOCATORE|NOME|ANNO|N\.)$/i.test(nome)) return;
 
-        // Numero di maglia: eventuale cella numerica prima del nome
         let num = '';
         for (let i = 0; i < nameIdx; i++) {
           if (/^\d{1,2}$/.test(cells[i])) { num = cells[i]; break; }
         }
 
-        // Anno di nascita: eventuale cella numerica (2 o 4 cifre) dopo il nome
-        let anno = '';
+        // Rileva se nell'Excel è presente un anno da Under (06..25 o 2006..2025)
+        let isUnder = false;
         for (let i = nameIdx + 1; i < cells.length; i++) {
-          const yr = formatYear2Digits(cells[i]);
-          if (yr) { anno = yr; break; }
+          const clean = cells[i].replace(/^'/, '');
+          if (/^\d{2,4}$/.test(clean)) {
+            const yr2 = parseInt(clean.slice(-2), 10);
+            if (yr2 >= 6 && yr2 <= 25) isUnder = true;
+            break;
+          }
         }
 
-        players.push({ ruolo: currentRole, num, nome, anno });
+        players.push({ ruolo: currentRole, num, nome, under: isUnder });
       });
 
       if (side === 'casa') mcData.rosterCasa = players;
@@ -635,7 +638,10 @@
         <div class="item-row">
           <input type="text" class="w-num" value="${p.num || ''}" placeholder="#" title="Numero maglia" onchange="updatePlayer('${side}', ${idx}, 'num', this.value)">
           <input type="text" value="${p.nome || ''}" placeholder="Cognome Nome" onchange="updatePlayer('${side}', ${idx}, 'nome', this.value)">
-          <input type="text" class="w-yr" value="${p.anno || ''}" placeholder="Anno" title="Anno nascita (es. 06)" onchange="updatePlayer('${side}', ${idx}, 'anno', this.value)">
+          <label class="under-chk-wrap" title="Spunta se è Under">
+            <input type="checkbox" ${p.under ? 'checked' : ''} onchange="updatePlayerBool('${side}', ${idx}, 'under', this.checked)">
+            UNDER
+          </label>
           <select class="w-role" onchange="updatePlayer('${side}', ${idx}, 'ruolo', this.value)">
             <option value="PORTIERI" ${p.ruolo==='PORTIERI'?'selected':''}>POR</option>
             <option value="DIFENSORI" ${p.ruolo==='DIFENSORI'?'selected':''}>DIF</option>
@@ -653,9 +659,14 @@
     arr[idx][field] = val.trim();
   }
 
+  function updatePlayerBool(side, idx, field, val) {
+    const arr = side === 'casa' ? mcData.rosterCasa : mcData.rosterOspite;
+    arr[idx][field] = !!val;
+  }
+
   function addPlayer(side) {
     const arr = side === 'casa' ? mcData.rosterCasa : mcData.rosterOspite;
-    arr.unshift({ ruolo: 'PORTIERI', num: '', nome: '', anno: '' });
+    arr.unshift({ ruolo: 'PORTIERI', num: '', nome: '', under: false });
     renderRosters();
   }
 

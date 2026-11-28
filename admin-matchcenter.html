@@ -144,7 +144,6 @@
   <div class="card">
     <div class="card-title">📊 2. Dati Schematici (Modifica qualsiasi casella al volo)</div>
 
-    <!-- GENERALE -->
     <div class="sub-sec-title">1. Classifica Generale</div>
     <div class="grid-2">
       <div class="team-box-edit">
@@ -167,7 +166,6 @@
       </div>
     </div>
 
-    <!-- CASA VS TRASFERTA -->
     <div class="sub-sec-title">2. Rendimento Casa (Casa) vs Trasferta (Ospite)</div>
     <div class="grid-2">
       <div class="team-box-edit">
@@ -190,7 +188,6 @@
       </div>
     </div>
 
-    <!-- ULTIME 5 PARTITE -->
     <div class="sub-sec-title">3. Ultime 5 Partite (Generale)</div>
     <div class="grid-2">
       <div class="team-box-edit">
@@ -211,7 +208,6 @@
       </div>
     </div>
 
-    <!-- ULTIME 5 CASA VS TRASF -->
     <div class="sub-sec-title">4. Ultime 5 in Casa vs Ultime 5 in Trasferta</div>
     <div class="grid-2">
       <div class="team-box-edit">
@@ -232,7 +228,6 @@
       </div>
     </div>
 
-    <!-- RANKING ATTACCO E DIFESA -->
     <div class="sub-sec-title">5. Ranking Attacco e Difesa (Posizioni nel Girone)</div>
     <div class="grid-2">
       <div class="team-box-edit">
@@ -259,7 +254,6 @@
       </div>
     </div>
 
-    <!-- ULTIME PARTITE E PRECEDENTE -->
     <div class="sub-sec-title">6. Ultime Partite & Precedente</div>
     <div class="grid-2" style="margin-bottom:8px;">
       <div>
@@ -545,6 +539,12 @@
     setStatus("✅ Dati estratti nelle caselle schematiche! Controlla e poi pubblica.");
   }
 
+  function formatYear2Digits(raw) {
+    const clean = String(raw ?? '').trim().replace(/^'/, '');
+    if (!clean || !/^\d+$/.test(clean)) return '';
+    return clean.length === 4 ? clean.slice(-2) : clean.padStart(2, '0');
+  }
+
   function handleExcelUpload(e, side) {
     const file = e.target.files[0];
     if (!file) return;
@@ -560,10 +560,8 @@
       const roleKeywords = ['PORTIERI', 'DIFENSORI', 'CENTROCAMPISTI', 'ATTACCANTI'];
 
       rows.forEach(r => {
-        const c0 = String(r[0] ?? '').trim();
-        const c1 = String(r[1] ?? '').trim();
-        const c2 = String(r[2] ?? '').trim();
-        const joined = `${c0} ${c1} ${c2}`.toUpperCase();
+        const cells = r.map(c => String(c ?? '').trim());
+        const joined = cells.join(' ').toUpperCase();
 
         const foundRole = roleKeywords.find(rk => joined.includes(rk));
         if (foundRole) {
@@ -571,14 +569,27 @@
           return;
         }
 
-        if (c1 && isNaN(Number(c1))) {
-          const num = c0 && !isNaN(Number(c0)) ? c0 : '';
-          const anno = c2 ? c2.padStart(2, '0') : '';
-          players.push({ ruolo: currentRole, num, nome: c1, anno });
-        } else if (c0 && isNaN(Number(c0)) && !c2) {
-          const anno = c1 ? c1.padStart(2, '0') : '';
-          players.push({ ruolo: currentRole, num: '', nome: c0, anno });
+        // Trova la cella del nome (la prima cella con lettere di almeno 3 caratteri)
+        const nameIdx = cells.findIndex(c => c.length >= 3 && /[a-zA-ZÀ-ÿ]/.test(c));
+        if (nameIdx === -1) return;
+
+        const nome = cells[nameIdx];
+        if (/^(NUMERO|MAGLIA|GIOCATORE|NOME|ANNO|N\.)$/i.test(nome)) return;
+
+        // Numero di maglia: eventuale cella numerica prima del nome
+        let num = '';
+        for (let i = 0; i < nameIdx; i++) {
+          if (/^\d{1,2}$/.test(cells[i])) { num = cells[i]; break; }
         }
+
+        // Anno di nascita: eventuale cella numerica (2 o 4 cifre) dopo il nome
+        let anno = '';
+        for (let i = nameIdx + 1; i < cells.length; i++) {
+          const yr = formatYear2Digits(cells[i]);
+          if (yr) { anno = yr; break; }
+        }
+
+        players.push({ ruolo: currentRole, num, nome, anno });
       });
 
       if (side === 'casa') mcData.rosterCasa = players;
@@ -718,7 +729,7 @@
         })
       });
       if (!res.ok) throw new Error("Errore HTTP " + res.status);
-      setStatus("✅ PUBBLICATO! La Cartella Stampa schematica è live.");
+      setStatus("✅ PUBBLICATO! La Cartella Stampa è aggiornata.");
     } catch (e) {
       setStatus("❌ Errore salvataggio: controlla il Token.", true);
     }

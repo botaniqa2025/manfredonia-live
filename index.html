@@ -189,7 +189,6 @@
   .mc-sec { display: none; }
   .mc-sec.active { display: block; }
 
-  /* INTESTAZIONE TESTA A TESTA */
   .h2h-banner {
     display: flex; justify-content: space-between; align-items: center;
     background: #0f172a; color: #fff; padding: 10px 12px; border-radius: 10px;
@@ -198,7 +197,6 @@
   .h2h-team { display: flex; align-items: center; gap: 7px; }
   .h2h-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-  /* SCHEDA CONFRONTO SCHEMATICO */
   .cmp-card {
     background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
     overflow: hidden; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
@@ -217,7 +215,6 @@
   .cmp-label { text-align: center; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
   .cmp-val-right { font-weight: 900; font-size: 13px; text-align: right; }
 
-  /* ULTIME PARTITE SCHEMATICHE */
   .last-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
   .last-pill {
     background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
@@ -257,19 +254,19 @@
   }
   .r-sw-btn.active { background: #005596; color: #fff; border-color: #005596; }
   .roster-item {
-    display: flex; align-items: center; gap: 8px; padding: 6px 4px;
+    display: flex; align-items: center; gap: 8px; padding: 7px 6px;
     border-bottom: 1px solid #f1f5f9; font-size: 12.5px;
   }
   .r-num {
     min-width: 26px; height: 22px; border-radius: 5px; background: #005596; color: #fff;
-    font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .r-num.empty { background: #e2e8f0; color: #64748b; }
   .r-name { flex: 1; font-weight: 700; color: #0f172a; }
-  .r-yr { font-size: 11px; color: #64748b; font-weight: 700; }
+  .r-yr { font-size: 11.5px; color: #475569; font-weight: 800; background: #f1f5f9; padding: 2px 6px; border-radius: 5px; }
   .under-badge {
     background: #dcfce7; color: #15803d; border: 1px solid #86efac;
-    font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+    font-size: 9.5px; font-weight: 900; padding: 2px 5px; border-radius: 4px;
   }
 
   .copy-distinta-btn {
@@ -277,6 +274,12 @@
     border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 10px;
   }
   .copy-distinta-btn:hover { background: #003d6b; }
+
+  .tabellino-preview {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px;
+    font-size: 11.5px; color: #334155; white-space: pre-line; line-height: 1.45;
+    max-height: 240px; overflow-y: auto;
+  }
 
   .club-footer {
     background:
@@ -719,14 +722,16 @@
     `;
     renderMcRosterList();
 
-    // TAB 3: AREA STAMPA
+    // TAB 3: AREA STAMPA (TABELLINO GIORNALISTICO COMPLETO)
+    const tabPreview = buildTabellinoText();
     document.getElementById('mcStampa').innerHTML = `
       <div class="mc-box">
-        <div class="mc-box-title">🗞️ Strumenti Rapidi per Giornalisti</div>
+        <div class="mc-box-title">🗞️ Tabellino Stampa Automatico</div>
         <p style="font-size:12px;color:#475569;margin-bottom:10px;line-height:1.4;">
-          Copia in un click le formazioni ufficiali e la panchina già formattate per articoli, radiocronache o invio su WhatsApp.
+          Nel pre-partita copia le formazioni pulite; durante o a fine gara include automaticamente sostituzioni, marcatori, ammoniti, angoli, recuperi e terna arbitrale.
         </p>
-        <button class="copy-distinta-btn" id="btnCopyDist" onclick="copyDistinta()">📋 COPIA DISTINTA / FORMAZIONI</button>
+        <button class="copy-distinta-btn" id="btnCopyDist" onclick="copyDistinta()">📋 COPIA DISTINTA / TABELLINO</button>
+        <div class="tabellino-preview" id="tabellinoPreview">${tabPreview}</div>
       </div>
       <div class="mc-box">
         <div class="mc-box-title">🔗 Canali Ufficiali Manfredonia Calcio 1932</div>
@@ -762,14 +767,16 @@
       return `
         <div class="half-bar">${role}</div>
         ${group.map(p => {
-          const yrNum = parseInt(p.anno, 10);
+          const cleanAnno = String(p.anno || '').replace(/^'/, '').trim();
+          const isValidYear = /^\d{2}$/.test(cleanAnno);
+          const yrNum = isValidYear ? parseInt(cleanAnno, 10) : NaN;
           const isUnder = !isNaN(yrNum) && yrNum >= 6 && yrNum <= 25;
           return `
             <div class="roster-item">
               <span class="r-num ${p.num ? '' : 'empty'}" style="${p.num ? `background:${bgCol}` : ''}">${p.num || '—'}</span>
               <span class="r-name">${p.nome}</span>
               ${isUnder ? `<span class="under-badge">UNDER</span>` : ''}
-              ${p.anno ? `<span class="r-yr">'${p.anno}</span>` : ''}
+              ${isValidYear ? `<span class="r-yr">'${cleanAnno}</span>` : ''}
             </div>
           `;
         }).join('')}
@@ -777,27 +784,132 @@
     }).join('');
   }
 
-  function copyDistinta() {
-    if (!currentData) return;
-    const d = currentData;
-    const fmtList = arr => (arr || []).map(p => `${p.num ? p.num + ' ' : ''}${p.nome}`).join(', ');
-    const txt = [
-      `⚽ ${d.casa.nome.toUpperCase()} - ${d.ospite.nome.toUpperCase()}`,
-      `🏆 ${d.competizione || ''} | ${d.dataOra || ''}`,
-      ``,
-      `🔵 ${d.casa.nome.toUpperCase()}: ${fmtList(d.formazioni.casaTitolari)}`,
-      `A disp.: ${fmtList(d.formazioni.casaPanchina)}`,
-      d.casa.allenatore ? `All.: ${d.casa.allenatore}` : '',
-      ``,
-      `🔴 ${d.ospite.nome.toUpperCase()}: ${fmtList(d.formazioni.ospiteTitolari)}`,
-      `A disp.: ${fmtList(d.formazioni.ospitePanchina)}`,
-      d.ospite.allenatore ? `All.: ${d.ospite.allenatore}` : ''
-    ].filter(line => line !== null).join('\n');
+  function cleanPlayerName(raw) {
+    return String(raw || '').replace(/\((C|P)\)/gi, '').replace(/\s+/g, ' ').trim();
+  }
 
+  function buildTabellinoText() {
+    if (!currentData) return 'Dati partita in caricamento...';
+    const d = currentData;
+    const cName = (d.casa?.nome || 'MANFREDONIA').toUpperCase();
+    const oName = (d.ospite?.nome || 'OSPITE').toUpperCase();
+    const isStarted = d.stato && d.stato !== 'PRE-PARTITA';
+    const events = d.riassunto || [];
+
+    // Estrai sostituzioni per squadra
+    const getSubsMap = (side) => {
+      const map = {};
+      events.filter(e => e.tipo === 'cambio' && e.squadra === side).forEach(e => {
+        const minLabel = `${String(e.min || '').replace(/'/g, '')}'${e.tempo === 2 ? 'st' : 'pt'}`;
+        // Formato tipico: "Esce X / Entra Y" oppure "Y per X"
+        const txt = String(e.testo || '');
+        const extra = String(e.extra || '');
+        let outName = '', inName = '';
+
+        if (/per\s+/i.test(txt)) {
+          const parts = txt.split(/per\s+/i);
+          inName = cleanPlayerName(parts[0]);
+          outName = cleanPlayerName(parts[1]);
+        } else if (extra) {
+          inName = cleanPlayerName(txt);
+          outName = cleanPlayerName(extra.replace(/^(esce|per|out)[:\s]*/i, ''));
+        } else {
+          inName = cleanPlayerName(txt);
+        }
+
+        if (outName) {
+          map[outName.toLowerCase()] = `(${minLabel} ${inName})`;
+        }
+      });
+      return map;
+    };
+
+    const subsCasa = getSubsMap('casa');
+    const subsOspite = getSubsMap('ospite');
+
+    const formatLineup = (titolari, panchina, coach, subsMap, teamLabel) => {
+      const titStr = (titolari || []).map(p => {
+        const name = cleanPlayerName(p.nome);
+        const subNote = subsMap[name.toLowerCase()] || Object.entries(subsMap).find(([k]) => name.toLowerCase().includes(k) || k.includes(name.toLowerCase()))?.[1] || '';
+        return subNote ? `${name} ${subNote}` : name;
+      }).join(', ');
+
+      const panStr = (panchina || []).map(p => cleanPlayerName(p.nome)).join(', ');
+      let line = `${teamLabel}: ${titStr || '-'}.`;
+      if (panStr) line += ` A disposizione: ${panStr}.`;
+      if (coach) line += ` Allenatore: ${coach}`;
+      return line;
+    };
+
+    const lines = [];
+    lines.push(isStarted ? `${cName} - ${oName} ${d.casa?.gol ?? 0}-${d.ospite?.gol ?? 0}` : `${cName} - ${oName}`);
+    lines.push('');
+    lines.push(formatLineup(d.formazioni?.casaTitolari, d.formazioni?.casaPanchina, d.casa?.allenatore, subsCasa, cName));
+    lines.push('');
+    lines.push(formatLineup(d.formazioni?.ospiteTitolari, d.formazioni?.ospitePanchina, d.ospite?.allenatore, subsOspite, oName));
+
+    // Reti (1° e 2° tempo)
+    const goals = events.filter(e => e.tipo === 'gol' || e.tipo === 'autogol').sort((a, b) => {
+      if (a.tempo !== b.tempo) return a.tempo - b.tempo;
+      return parseMinuteSortValue(a.min) - parseMinuteSortValue(b.min);
+    });
+    if (goals.length) {
+      const g1 = goals.filter(g => g.tempo === 1).map(g => `${String(g.min).replace(/'/g, '')}' ${cleanPlayerName(g.testo)}${g.tipo === 'autogol' ? ' (aut.)' : ''}`);
+      const g2 = goals.filter(g => g.tempo === 2).map(g => `${String(g.min).replace(/'/g, '')}' ${cleanPlayerName(g.testo)}${g.tipo === 'autogol' ? ' (aut.)' : ''}`);
+      let retiStr = 'Reti: ';
+      if (g1.length && g2.length) retiStr += `${g1.join(', ')}, st: ${g2.join(', ')}`;
+      else if (g1.length) retiStr += g1.join(', ');
+      else retiStr += `st: ${g2.join(', ')}`;
+      lines.push('');
+      lines.push(retiStr);
+    }
+
+    // Ammoniti ed Espulsi
+    const yellows = events.filter(e => e.tipo === 'giallo').map(e => cleanPlayerName(e.testo));
+    if (yellows.length) {
+      lines.push('');
+      lines.push(`Ammoniti: ${yellows.join(', ')}`);
+    }
+
+    const reds = events.filter(e => e.tipo === 'rosso').map(e => cleanPlayerName(e.testo));
+    if (reds.length) {
+      lines.push('');
+      lines.push(`Espulsi: ${reds.join(', ')}`);
+    }
+
+    // Angoli dalle statistiche live
+    const cornerStat = (d.statistiche || []).find(s => s.label.toLowerCase().includes('angol'));
+    if (cornerStat && (parseInt(cornerStat.casa) > 0 || parseInt(cornerStat.ospite) > 0)) {
+      lines.push('');
+      lines.push(`Angoli: ${cornerStat.casa}-${cornerStat.ospite}`);
+    }
+
+    // Recupero
+    if (d.recupero) {
+      lines.push('');
+      lines.push(`Recupero: ${d.recupero}'`);
+    }
+
+    // Arbitro e Assistenti
+    const info = d.infoGara || {};
+    if (info.arbitro) {
+      lines.push('');
+      lines.push(`Arbitro: ${info.arbitro}`);
+    }
+    if (info.ass1 || info.ass2) {
+      lines.push('');
+      lines.push(`Assistenti: ${[info.ass1, info.ass2].filter(Boolean).join(' / ')}`);
+    }
+
+    return lines.join('\n');
+  }
+
+  function copyDistinta() {
+    const txt = buildTabellinoText();
     navigator.clipboard.writeText(txt).then(() => {
       const btn = document.getElementById('btnCopyDist');
-      btn.innerText = "✅ DISTINTA COPIATA NEGLI APPUNTI!";
-      setTimeout(() => btn.innerText = "📋 COPIA DISTINTA / FORMAZIONI", 2500);
+      btn.innerText = "✅ TABELLINO COPIATO NEGLI APPUNTI!";
+      setTimeout(() => btn.innerText = "📋 COPIA DISTINTA / TABELLINO", 2500);
     });
   }
 

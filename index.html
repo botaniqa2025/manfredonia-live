@@ -8,6 +8,82 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: #eef2f6; color: #1a1a1a; padding: 8px; }
   .card { max-width: 600px; margin: 0 auto; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 51, 102, 0.12); border: 1px solid #dbeafe; }
+
+  /* 1) TESTATA COMPATTA STICKY */
+  .compact-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    background: linear-gradient(135deg, #002244 0%, #004c99 60%, #0066b2 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 34, 68, 0.28);
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.24s ease, opacity 0.24s ease;
+  }
+  .compact-header.visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .compact-header-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .ch-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ch-sep { opacity: 0.55; }
+  .ch-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #dc2626;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .ch-status.final {
+    background: rgba(255,255,255,0.2);
+  }
+  .ch-share-btn {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.32);
+    border-radius: 16px;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    transition: 0.2s;
+  }
+  .ch-share-btn:hover { background: rgba(255,255,255,0.28); }
   
   .header {
     background:
@@ -72,7 +148,7 @@
   }
   .rec-tag { display: block; font-size: 10px; opacity: 0.9; margin-top: 4px; font-weight: 700; color: #bae6fd; }
 
-  .press-btn-wrap { margin-top: 12px; display: flex; justify-content: center; }
+  .press-btn-wrap { margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
   .press-btn {
     background: rgba(255,255,255,0.16);
     color: #fff;
@@ -89,6 +165,30 @@
     transition: 0.2s;
   }
   .press-btn:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+
+  /* 5) TOAST COPIA LINK */
+  .share-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%) translateY(16px);
+    background: #0f172a;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.35);
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  .share-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 
   .tabs { display: flex; border-bottom: 1px solid #e2e8f0; background: #fff; overflow-x: auto; }
   .tab-btn { flex: 1; padding: 12px 6px; border: none; background: none; font-size: 12px; font-weight: 800; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s; white-space: nowrap; }
@@ -324,8 +424,22 @@
 </head>
 <body>
 
+<!-- 1) TESTATA COMPATTA STICKY -->
+<div class="compact-header" id="compactHeader" aria-hidden="true">
+  <div class="compact-header-inner">
+    <div class="ch-info">
+      <span id="chMatch">MANFREDONIA 0-0 AVVERSARIO</span>
+      <span class="ch-sep">·</span>
+      <span class="ch-status" id="chStatus">LIVE</span>
+    </div>
+    <button class="ch-share-btn" type="button" onclick="shareCurrentView()" aria-label="Condividi link sezione attuale">
+      🔗 Condividi
+    </button>
+  </div>
+</div>
+
 <div class="card">
-  <div class="header">
+  <div class="header" id="mainHeader">
     <div class="comp" id="comp">SERIE D</div>
     <div class="date" id="dateOra">Caricamento...</div>
     <div class="venue" id="stadioCitta"></div>
@@ -346,15 +460,16 @@
       </div>
     </div>
     <div class="press-btn-wrap">
-      <button class="press-btn" onclick="openMatchCenter()">📊 Match Center, Cartella Stampa e Statistiche ▸</button>
+      <button class="press-btn" type="button" onclick="openMatchCenter()">📊 Match Center, Cartella Stampa e Statistiche ▸</button>
+      <button class="press-btn" type="button" onclick="shareCurrentView()">🔗 Condividi</button>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('riassunto', this)">RIASSUNTO</button>
-    <button class="tab-btn" onclick="openTab('statistiche', this)">STATISTICHE</button>
-    <button class="tab-btn" onclick="openTab('formazioni', this)">FORMAZIONI</button>
-    <button class="tab-btn" onclick="openTab('commento', this)">COMMENTO</button>
+    <button class="tab-btn active" data-tab="riassunto" onclick="openTab('riassunto', this)">RIASSUNTO</button>
+    <button class="tab-btn" data-tab="statistiche" onclick="openTab('statistiche', this)">STATISTICHE</button>
+    <button class="tab-btn" data-tab="formazioni" onclick="openTab('formazioni', this)">FORMAZIONI</button>
+    <button class="tab-btn" data-tab="commento" onclick="openTab('commento', this)">COMMENTO</button>
   </div>
 
   <div id="riassunto" class="tab-content active"></div>
@@ -387,6 +502,9 @@
   </div>
 </div>
 
+<!-- 5) TOAST COPIA LINK -->
+<div class="share-toast" id="shareToast" role="status" aria-live="polite">Link copiato</div>
+
 <!-- MODALE CARTELLA STAMPA / MATCH CENTER -->
 <div class="mc-overlay" id="mcOverlay" onclick="if(event.target===this) closeMatchCenter()">
   <div class="mc-modal">
@@ -418,6 +536,10 @@
   let activeRosterSide = 'casa';
   let savedRec1 = '';
   let savedRec2 = '';
+  let lastActiveTab = 'riassunto';
+  let toastTimer = null;
+
+  const VALID_TABS = ['riassunto', 'statistiche', 'formazioni', 'commento'];
 
   const DEFAULT_STATS = [
     { label: "Tiri in porta", casa: "0", ospite: "0" },
@@ -427,20 +549,142 @@
     { label: "Espulsioni", casa: "0", ospite: "0" }
   ];
 
-  function openTab(tabId, btn) {
+  // 1) Aggiorna testo testata compatta dagli stessi dati della testata principale
+  function updateCompactHeader(statusText, isFinal) {
+    const chMatch = document.getElementById('chMatch');
+    const chStatus = document.getElementById('chStatus');
+    if (currentData && chMatch) {
+      const cName = String(currentData.casa?.nome || 'MANFREDONIA').toUpperCase();
+      const oName = String(currentData.ospite?.nome || 'AVVERSARIO').toUpperCase();
+      const cGol = currentData.casa?.gol ?? 0;
+      const oGol = currentData.ospite?.gol ?? 0;
+      chMatch.innerText = `${cName} ${cGol}-${oGol} ${oName}`;
+    }
+    if (chStatus && statusText) {
+      chStatus.innerText = statusText;
+      chStatus.className = isFinal ? 'ch-status final' : 'ch-status';
+    }
+  }
+
+  // 1) Mostra/nasconde testata compatta quando la testata grande esce dallo schermo
+  function initCompactHeaderObserver() {
+    const mainHeader = document.getElementById('mainHeader');
+    const compactHeader = document.getElementById('compactHeader');
+    if (!mainHeader || !compactHeader || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const show = !entry.isIntersecting;
+        compactHeader.classList.toggle('visible', show);
+        compactHeader.setAttribute('aria-hidden', show ? 'false' : 'true');
+      });
+    }, { threshold: 0.05 });
+
+    observer.observe(mainHeader);
+  }
+
+  // 4) Gestione hash (#riassunto, #statistiche, #formazioni, #commento, #matchcenter)
+  function openTab(tabId, btn, updateHash = true) {
+    if (!VALID_TABS.includes(tabId)) tabId = 'riassunto';
+    const targetBtn = btn || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
+    if (targetBtn) targetBtn.classList.add('active');
+    lastActiveTab = tabId;
+
+    if (updateHash && window.location.hash !== `#${tabId}`) {
+      history.pushState(null, '', `#${tabId}`);
+    }
   }
 
-  function openMatchCenter() {
+  function openMatchCenter(updateHash = true) {
     document.getElementById('mcOverlay').classList.add('open');
     loadMatchCenterData();
+    if (updateHash && window.location.hash !== '#matchcenter') {
+      history.pushState(null, '', '#matchcenter');
+    }
   }
 
-  function closeMatchCenter() {
+  function closeMatchCenter(updateHash = true) {
     document.getElementById('mcOverlay').classList.remove('open');
+    if (updateHash && window.location.hash === '#matchcenter') {
+      history.pushState(null, '', `#${lastActiveTab}`);
+    }
+  }
+
+  function applyHash(rawHash, updateHistory = false) {
+    const clean = String(rawHash || '').replace(/^#/, '').toLowerCase().trim();
+    if (clean === 'matchcenter') {
+      openMatchCenter(updateHistory);
+      return;
+    }
+    if (document.getElementById('mcOverlay').classList.contains('open')) {
+      document.getElementById('mcOverlay').classList.remove('open');
+    }
+    if (VALID_TABS.includes(clean)) {
+      openTab(clean, null, updateHistory);
+    } else {
+      openTab('riassunto', null, false);
+    }
+  }
+
+  window.addEventListener('hashchange', () => applyHash(window.location.hash, false));
+
+  // 5) Condividi / Copia Link con hash sezione attuale
+  function showToast(msg) {
+    const toast = document.getElementById('shareToast');
+    if (!toast) return;
+    toast.innerText = msg;
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  async function shareCurrentView() {
+    const shareUrl = window.location.href;
+    const shareText = `Segui la diretta testuale Manfredonia: ${shareUrl}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: document.title,
+          text: shareText,
+          url: shareUrl
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('Link copiato');
+        return;
+      } catch (e) {}
+    }
+
+    if (fallbackCopyText(shareUrl)) {
+      showToast('Link copiato');
+    } else {
+      showToast('Impossibile copiare il link');
+    }
   }
 
   function openMcTab(id, btn) {
@@ -581,6 +825,7 @@
       recTag.innerText = '';
       progWrap.style.display = 'block';
       progBar.style.width = st === 'FINALE' ? '100%' : (st === 'INTERVALLO' ? '50%' : '0%');
+      updateCompactHeader(st, true);
       return;
     }
 
@@ -597,27 +842,35 @@
       const secs = totalSeconds % 60;
 
       let labelText = '';
+      let compactStatus = '';
       if (st === '1° TEMPO' || (st === 'LIVE' && base <= 45)) {
         if (mins < 45) {
           labelText = `LIVE ${pad2(mins)}:${pad2(secs)}`;
+          compactStatus = `${mins}' LIVE`;
         } else {
           const extraSec = totalSeconds - (45 * 60);
           labelText = `LIVE 45:00 +${pad2(Math.floor(extraSec / 60))}:${pad2(extraSec % 60)}`;
+          compactStatus = `45+${Math.floor(extraSec / 60)}' LIVE`;
         }
         progBar.style.width = `${Math.min(50, Math.round((Math.min(mins, 45) / 90) * 100))}%`;
       } else {
         if (mins < 90) {
           labelText = `LIVE ${pad2(mins)}:${pad2(secs)}`;
+          compactStatus = `${mins}' LIVE`;
         } else {
           const extraSec = totalSeconds - (90 * 60);
           labelText = `LIVE 90:00 +${pad2(Math.floor(extraSec / 60))}:${pad2(extraSec % 60)}`;
+          compactStatus = `90+${Math.floor(extraSec / 60)}' LIVE`;
         }
         progBar.style.width = `${Math.min(100, Math.round((Math.min(mins, 90) / 90) * 100))}%`;
       }
       badge.innerHTML = `<span class="live-dot"></span><span>${labelText}</span>`;
+      updateCompactHeader(compactStatus, false);
     } else {
       const txt = currentData.minuto ? `LIVE ${currentData.minuto}` : st;
+      const compactStatus = currentData.minuto ? `${currentData.minuto} LIVE` : st;
       badge.innerHTML = `<span class="live-dot"></span><span>${txt}</span>`;
+      updateCompactHeader(compactStatus, false);
     }
   }
 
@@ -1080,6 +1333,8 @@
     }
   }
 
+  initCompactHeaderObserver();
+  applyHash(window.location.hash, false);
   loadMatchData();
   setInterval(loadMatchData, 10000);
   setInterval(updateClock, 1000);
